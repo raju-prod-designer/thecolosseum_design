@@ -147,7 +147,6 @@ a:hover{color:var(--blue)}
 .app-user.open{z-index:200}
 .app-user-btn{width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff;padding:0;cursor:pointer;display:block;transition:border-color .18s,box-shadow .18s}
 .app-user-btn img{width:100%;height:100%;object-fit:cover;display:block}
-.app-user-btn:hover{border-color:var(--ink2)}
 .app-user.open .app-user-btn{border-color:var(--blue);box-shadow:0 0 0 3px rgba(103,141,198,.16)}
 .app-user-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:200;min-width:176px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(31,33,32,.16);padding:6px;display:none}
 .app-user.open .app-user-menu{display:block}
@@ -473,7 +472,7 @@ a:hover{color:var(--blue)}
 .ch-detail{margin-top:16px}
 .ch-cand{padding:16px}
 }</style><style id="mobile-reward-fix">.ch-meta-chips .ch-reward{position:relative!important}
-@media (max-width:760px){.ch-reward .ch-split{min-width:0;width:min(330px,calc(100vw - 32px));right:auto;left:var(--split-x,0px)}}</style><style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><style>.qz .actions{justify-content:flex-end;gap:14px}.qz .actions [data-qz="back"]{margin-right:auto}</style><script id="nav-ca-hide">(function(){try{var s=JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{};if(s.chpage&&s.chpage.layout)document.documentElement.setAttribute('data-tw-chpage-layout',s.chpage.layout);}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
+@media (max-width:760px){.ch-reward .ch-split{min-width:0;width:min(330px,calc(100vw - 32px));right:auto;left:var(--split-x,0px)}}</style><style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><style>.qz .actions{justify-content:flex-end;gap:14px}.qz .actions [data-qz="back"]{margin-right:auto}</style><script id="nav-ca-hide">(function(){try{var s=(matchMedia('(max-width:760px)').matches?{}:JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{});document.documentElement.setAttribute('data-tw-chpage-layout',(s.chpage&&s.chpage.layout)||'command');}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
 <style id="mobile-actions">@media (max-width:640px){.actions:has(#createAcct),.qz .actions{flex-direction:column;align-items:stretch;gap:10px}.actions:has(#createAcct)>button,.qz .actions>button{width:100%;margin:0!important;justify-content:center;height:50px;padding:0 26px;border-radius:var(--r-pill);font-size:15px}.actions:has(#createAcct)>.btn-black,.qz .actions>.btn-black{order:-1}.actions:has(#createAcct)>.link-back,.qz .actions>.link-back{text-decoration:none;border:1px solid var(--line);background:#fff;font-weight:600}}</style>
 <style id="mobile-full-inputs">@media (max-width:640px){.qz .qz-comp,.qz .qz-f>*:not(.flbl),.qz .qz-q>.finput,.qz .qz-sl,.qz .qz-file,.qz .qz-up,.qz .finput,.qz .sel-dd,.qz .ccpick{max-width:none!important;width:100%!important;box-sizing:border-box}}</style>
 <style id="mobile-qz-head">@media (max-width:640px){.qz-head{flex-direction:column;align-items:stretch;gap:20px}.qz-head .qz-avatar{width:96px;height:96px;align-self:center}.qz-head .qz-steps{width:100%;flex:none}}</style>
@@ -906,7 +905,7 @@ document.getElementById('sr-track').innerHTML=one+one.replace(/class="sr-co"/g,'
     var a=nav.getAttribute('data-qz');
     if(a==='next'&&cur<2)showStep(cur+1);
     else if(a==='back'&&cur>0)showStep(cur-1);
-    else if(a==='finish'){load.classList.remove('quizmode');var h=load.querySelector('.load-inner h2');if(h)h.textContent='Preparing your arena…';var p=load.querySelector('.load-inner p');if(p)p.textContent='Matching your answers to live challenges…';setTimeout(function(){location.href='Company - Challenges.html?c=0';},1900);}
+    else if(a==='finish'){load.classList.remove('quizmode');var h=load.querySelector('.load-inner h2');if(h)h.textContent='Preparing your arena…';var p=load.querySelector('.load-inner p');if(p)p.textContent='Matching your answers to live challenges…';setTimeout(function(){location.href=matchMedia('(max-width:760px)').matches?'Company - Dashboard.html':'Company - Challenges.html?c=0';},1900);}
   });
   showStep(0);
 })();
@@ -1039,11 +1038,11 @@ document.getElementById('sr-track').innerHTML=one+one.replace(/class="sr-co"/g,'
 </script>
 <script>(function(){var u=document.querySelector('#load .app-user');if(!u)return;u.querySelector('.app-user-btn').addEventListener('click',function(e){e.stopPropagation();u.classList.toggle('open');});document.addEventListener('click',function(e){if(!u.contains(e.target))u.classList.remove('open');});})();</script>
 <script src="audit.js"></script><script src="pool.js?v=37"></script>
-<script src="notifications.js?v=3"></script>
-<script src="wallet-topup.js?v=26"></script>
-<script src="company-complete.js"></script><script src="mobile.js"></script>
+<script src="notifications.js?v=6"></script><style id="onb-no-notif">.load:not(.detailed) .app-notif,.load:not(.detailed) .hb-quick .app-notif{display:none!important}</style>
+<script src="wallet-topup.js?v=27"></script>
+<script src="company-complete.js"></script><script src="mobile.js?v=8"></script>
 <script src="avatar-crop.js"></script>
-<script src="keyboard.js"></script><script id="mobile-input-fix-js">(function(){
+<script src="keyboard.js?v=2"></script><script id="mobile-input-fix-js">(function(){
 function tag(el){if(el.dataset.mfx)return;el.dataset.mfx=1;var t=(el.type||'').toLowerCase(),p=(el.placeholder||'').toLowerCase(),a=function(k,v){if(!el.hasAttribute(k))el.setAttribute(k,v)};
 if(t==='email'){a('autocomplete','email');a('inputmode','email');a('autocapitalize','off');a('autocorrect','off');a('spellcheck','false');}
 else if(t==='password'){a('autocomplete',/create/.test(p)?'new-password':'current-password');}

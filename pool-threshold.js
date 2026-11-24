@@ -309,6 +309,7 @@ var CSS=`
 .bf-big-f:empty{display:none}
 @media (max-width:860px){.bf-thcard{position:static;margin-top:10px}.bf-stack:has(.has-th){padding-bottom:18px}}
 .bf-thbar{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px 12px 18px;border:1px solid var(--line);border-radius:16px;background:#fbfaf8;position:relative;z-index:5}
+.bf-thbar{border-color:var(--blue)!important;box-shadow:0 0 0 3px rgba(103,141,198,.16)}
 .bf-thbar-t{display:flex;flex-direction:column;gap:3px;min-width:0}
 .bf-thbar-t b{font-size:13.5px;font-weight:700;color:var(--ink2)}
 .bf-thbar-t span{font-size:12px;color:var(--t-mute)}

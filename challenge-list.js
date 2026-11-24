@@ -94,6 +94,13 @@ html[data-tw-cltype-style="tabs"] .cl-f button.on::after{content:"";position:abs
 .cl-card.on .cl-cta{background:var(--ink2);border-color:var(--ink2);color:#fff}
 .cl-empty{font-size:13px;color:var(--t-mute);padding:6px 4px}
 .cl.cl-draft .cl-f,.cl.cl-draft .cl-fdd{display:none!important}
+.cl-card{position:relative}
+.cl-foot:has(.cl-del){display:flex;align-items:center}
+.cl-del{position:static;margin:-6px -6px -6px auto;flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:999px;background:none;color:var(--t-faint);cursor:pointer;transition:background .15s,color .15s;-webkit-tap-highlight-color:transparent}
+.cl-del svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cl-del:hover,.cl-del:focus-visible{background:oklch(0.95 0.03 25);color:oklch(0.55 0.15 25)}
+.cl-dcf-t{font-size:13.5px;font-weight:700;color:var(--ink2);background:var(--field);border-radius:12px;padding:11px 14px;margin:0 0 14px;line-height:1.4}
+@media (max-width:640px){.cl-del{width:40px;height:40px;margin:-10px -8px -10px auto}.cl-del svg{width:18px;height:18px}}
 @media (max-width:1320px){.load.detailed .result{padding-left:384px;box-sizing:border-box}}
 @media (max-width:760px){.load.detailed .cl{display:none}.load.detailed .result{padding-left:0}}
 `;
@@ -114,7 +121,7 @@ function money(it){if(it.kind==='job'&&it.job&&it.job.comp){var f=function(v){va
 function cardHtml(r,c){var it=r.it,k=K[it.kind]||['New','oklch(0.55 0 0)'];var ch=[];var m=money(it);if(m)ch.push('<b>'+m+'</b>'+(it.kind==='job'?'':' pool'));if(it.window)ch.push(it.window);if(it.effort)ch.push(it.effort);if(it.job&&it.job.mode&&it.published)ch.push(it.job.mode+(it.job.country?' \u00b7 '+it.job.country:''));
   return '<article class="cl-card'+(r.i===c?' on':'')+(it.published?' pub':'')+'" data-i="'+r.i+'"><div>'
   +'<p class="cl-text">'+esc(r.t)+'</p>'
-  +'<div class="cl-foot"><span class="cl-stag"><i></i><span class="v">'+(it.published?'Published'+(K[it.kind]?' \u00b7 '+K[it.kind][0]:''):'Draft')+'</span></span>'+(it.published?'<span class="cl-tm">'+(it.pubDate||'Today').replace(/ 20\d\d$/,'')+'</span>':'')+'</div>'
+  +'<div class="cl-foot"><span class="cl-stag"><i></i><span class="v">'+(it.published?'Published'+(K[it.kind]?' \u00b7 '+K[it.kind][0]:''):'Draft')+'</span></span>'+(it.published?'<span class="cl-tm">'+(it.pubDate||'Today').replace(/ 20\d\d$/,'')+'</span>':'')+(it.published?'':'<button type="button" class="cl-del" data-del="'+r.i+'" aria-label="Delete draft" title="Delete draft"><svg viewBox="0 0 24 24"><polyline points="4 7 20 7"/><path d="M10 3h4a1 1 0 0 1 1 1v3H9V4a1 1 0 0 1 1-1z"/><path d="M6 7l1 12.2A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.8L18 7"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></button>')+'</div>'
   +'</div></article>';}
 function syncDD(){var d=el.querySelector('.cl-fdd');d.querySelectorAll('.cl-fdd-menu button').forEach(function(x){var on=x.getAttribute('data-fd')===filter;x.classList.toggle('on',on);if(on)d.querySelector('.t').textContent=x.textContent;});}
 document.addEventListener('click',function(){var d=el.querySelector('.cl-fdd');d&&d.classList.remove('open');});
@@ -135,8 +142,18 @@ el.addEventListener('click',function(e){
   if(b=e.target.closest('.cl-f button')){setFilter(b.getAttribute('data-f'));render();return;}
   if(b=e.target.closest('.cl-st2 button')){setStat(b.getAttribute('data-s'));render();return;}
   if(e.target.closest('.cl-new')){setStat('draft');var ad=document.querySelector('.ch-head .ch-add');if(ad)ad.click();return;}
+  if(b=e.target.closest('.cl-del')){e.stopPropagation();askDelete(+b.getAttribute('data-del'));return;}
   if(b=e.target.closest('.cl-card'))nav.go(+b.getAttribute('data-i'));
 });
+function askDelete(i){var chs=nav.chips(),t=(chs[i]&&chs[i].textContent.trim())||'Untitled challenge';
+  var back=document.createElement('div');back.className='sub-back';
+  back.innerHTML='<div class="sub cfm" role="dialog" aria-modal="true" aria-label="Delete draft"><h4>Delete this draft?</h4><p class="cl-dcf-t">'+esc(t)+'</p><p>The draft and everything in it will be permanently removed. This can\u2019t be undone.</p><div class="cfm-act"><button type="button" class="sd-btn cfm-no">Keep draft</button><button type="button" class="sd-btn warn cfm-yes">Delete draft</button></div></div>';
+  document.body.appendChild(back);requestAnimationFrame(function(){back.classList.add('on');});
+  function close(){back.classList.remove('on');setTimeout(function(){back.remove();},200);document.removeEventListener('keydown',ek);}
+  function ek(e){if(e.key==='Escape')close();}document.addEventListener('keydown',ek);
+  back.addEventListener('click',function(e){if(e.target===back||e.target.closest('.cfm-no'))close();});
+  back.querySelector('.cfm-yes').addEventListener('click',function(){close();if(nav.remove&&nav.remove(i)){if(!nav.info().some(function(it){return !it.published;})){setStat('pub');setFilter((nav.info()[nav.cur()]||{}).kind);}render();}});
+  setTimeout(function(){back.querySelector('.cfm-no').focus();},50);}
 document.addEventListener('chcenter',render);
 var mp=window.__markPublished;if(mp)window.__markPublished=function(){var r=mp.apply(this,arguments);setStat('pub');setFilter((nav.info()[nav.cur()]||{}).kind);render();return r;};
 document.addEventListener('focusout',function(e){if(e.target.closest&&e.target.closest('.ch-chips'))setTimeout(render,0);});

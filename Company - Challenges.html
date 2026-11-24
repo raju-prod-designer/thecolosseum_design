@@ -136,7 +136,6 @@ a:hover{color:var(--blue)}
 .app-user.open{z-index:200}
 .app-user-btn{width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff;padding:0;cursor:pointer;display:block;transition:border-color .18s,box-shadow .18s}
 .app-user-btn img{width:100%;height:100%;object-fit:cover;display:block}
-.app-user-btn:hover{border-color:var(--ink2)}
 .app-user.open .app-user-btn{border-color:var(--blue);box-shadow:0 0 0 3px rgba(103,141,198,.16)}
 .app-user-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:200;min-width:176px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(31,33,32,.16);padding:6px;display:none}
 .app-user.open .app-user-menu{display:block}
@@ -459,7 +458,7 @@ a:hover{color:var(--blue)}
 .ch-detail{margin-top:16px}
 .ch-cand{padding:16px}
 }</style><style id="mobile-reward-fix">.ch-meta-chips .ch-reward{position:relative!important}
-@media (max-width:760px){.ch-reward .ch-split{min-width:0;width:min(330px,calc(100vw - 32px));right:auto;left:var(--split-x,0px)}}</style><style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><style>.qz .actions{justify-content:flex-end;gap:14px}.qz .actions [data-qz="back"]{margin-right:auto}</style><style id="hide-chi-vt">.chi-vt{display:none!important}</style><script id="nav-ca-hide">(function(){try{var s=JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{};if(s.chpage&&s.chpage.layout)document.documentElement.setAttribute('data-tw-chpage-layout',s.chpage.layout);}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
+@media (max-width:760px){.ch-reward .ch-split{min-width:0;width:min(330px,calc(100vw - 32px));right:auto;left:var(--split-x,0px)}}</style><style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><style>.qz .actions{justify-content:flex-end;gap:14px}.qz .actions [data-qz="back"]{margin-right:auto}</style><style id="hide-chi-vt">.chi-vt{display:none!important}</style><script id="nav-ca-hide">(function(){try{var s=(matchMedia('(max-width:760px)').matches?{}:JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{});document.documentElement.setAttribute('data-tw-chpage-layout',(s.chpage&&s.chpage.layout)||'command');}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
 </head>
 <body>
 <div class="su">
@@ -943,7 +942,7 @@ a:hover{color:var(--blue)}
   function cannedChallenge(msg){return{title:'Take-home from your brief',overview:'Based on what you described, candidates tackle a realistic, scoped version of this problem end to end \u2014 working from a brief and a starter repo so you can see how they reason under real constraints.',goal:'Deliver a working solution with a short design note on the key tradeoffs, and prove it holds up under the conditions described.',effort:'5 hours',window:'5 days',budget:'$1,200',details:['You will get a scoped version of the problem described here, plus a starter repository and a representative dataset or environment, so you can get straight to the substance instead of setup.','Focus on the decisions that matter: how you frame the problem, the tradeoffs you weigh, and why you chose your approach over the alternatives. We value clear reasoning and correct fundamentals over raw output.','Submit your implementation, a short design note covering your approach and its tradeoffs, and a test or demonstration that shows your solution behaves as you claim under the stated conditions.']};}
   function fillChallenge(cur,obj){['overview','goal','effort','window','budget'].forEach(function(f){if(typeof obj[f]==='string'&&obj[f])cur[f]=obj[f];});if(Array.isArray(obj.details)&&obj.details.length)cur.details=obj.details;if(Array.isArray(obj.rules)&&obj.rules.length)cur.rules=obj.rules;if(obj.title){titles[curIdx]=obj.title;var chip=chipEls[curIdx];if(chip)chip.textContent=obj.title;var card=cards[curIdx];if(card){var t=card.querySelector('.res-title');if(t)t.textContent=obj.title;}}cur.draft=false;renderDetail(curIdx);}
   function runAi(){var msg=aiInput.value.trim();if(!msg)return;aiBar.classList.add('open');pushMsg('user',msg);aiInput.value='';var cur=info[curIdx];var creating=!!cur.draft;aiBar.classList.add('busy');aiLog.insertAdjacentHTML('beforeend','<div class="ch-msg ai typing" id="ch-typing"><i></i><i></i><i></i></div>');aiLog.scrollTop=aiLog.scrollHeight;function done(){var t=aiLog.querySelector('#ch-typing');if(t)t.remove();aiBar.classList.remove('busy');}
-    if(!(window.claude&&window.claude.complete)){setTimeout(function(){done();if(creating){fillChallenge(cur,cannedChallenge(msg));pushMsg('ai','I\u2019ve drafted a challenge from your brief \u2014 review each section, edit anything inline, or tell me what to fine-tune.');}else{pushMsg('ai','Noted \u2014 live AI edits aren\u2019t available in this preview.');}},750);return;}
+    if(creating||!(window.claude&&window.claude.complete)){setTimeout(function(){done();if(creating){fillChallenge(cur,cannedChallenge(msg));pushMsg('ai','I\u2019ve drafted a challenge from your brief \u2014 review each section, edit anything inline, or tell me what to fine-tune.');}else{pushMsg('ai','Noted \u2014 live AI edits aren\u2019t available in this preview.');}},2000);return;}
     var prompt=creating?'You are creating a hiring take-home challenge from a business problem or a job description. The user wrote:\n"'+msg+'"\n\nProduce a realistic, well-scoped challenge. Return ONLY minified JSON with keys: title (short, under 12 words), overview (2-3 sentences), goal (one measurable sentence), effort (e.g. "5 hours"), window (e.g. "5 days"), budget (e.g. "$1,200"), details (array of 3-5 paragraph strings). No prose, no code fences.':'You are editing a coding-challenge brief. Here is the current challenge as JSON:\n'+JSON.stringify({overview:cur.overview,goal:cur.goal,effort:cur.effort,window:cur.window,details:cur.details})+'\n\nApply this edit request: "'+msg+'"\n\nReturn ONLY the full updated challenge as minified JSON with the same keys (overview, goal, effort, window as strings; details as an array of paragraph strings). No prose, no code fences.';
     window.claude.complete(prompt).then(function(out){done();try{var s=out.indexOf('{'),eend=out.lastIndexOf('}');var obj=JSON.parse(out.slice(s,eend+1));if(creating){fillChallenge(cur,obj);pushMsg('ai','I\u2019ve drafted a challenge from your brief \u2014 review each section, edit anything inline, or tell me what to fine-tune.');}else{['overview','goal','effort','window'].forEach(function(f){if(typeof obj[f]==='string')cur[f]=obj[f];});if(Array.isArray(obj.details)&&obj.details.length)cur.details=obj.details;renderDetail(curIdx);pushMsg('ai','Updated the challenge for you.');}}catch(err){if(creating){fillChallenge(cur,cannedChallenge(msg));pushMsg('ai','I\u2019ve drafted a challenge from your brief \u2014 review each section, edit anything inline, or tell me what to fine-tune.');}else{pushMsg('ai','I couldn\u2019t apply that \u2014 try rephrasing.');}}}).catch(function(){done();if(creating){fillChallenge(cur,cannedChallenge(msg));pushMsg('ai','I\u2019ve drafted a challenge from your brief \u2014 review each section, edit anything inline, or tell me what to fine-tune.');}else{pushMsg('ai','Something went wrong \u2014 try again.');}});}
   aiInput.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();runAi();}});
@@ -961,7 +960,7 @@ a:hover{color:var(--blue)}
   function placeArrows(){}
   var curCenter=0;
   function applyCenter(center){var n=chipEls.length;center=(center%n+n)%n;curCenter=center;chipEls.forEach(function(el,i){var s=i===center?'center':i===(center-1+n)%n?'left':i===(center+1)%n?'right':'hidden';el.classList.remove('ch-left','ch-center','ch-right','ch-hidden');el.classList.add('ch-'+s);});renderDetail(center);document.dispatchEvent(new CustomEvent('chcenter',{detail:{i:center}}));}
-  window.__chNav={info:function(){return info;},chips:function(){return chipEls;},cur:function(){return curCenter;},go:function(i){if(i===curCenter)return;flip(function(){applyCenter(i);});}};
+  window.__chNav={info:function(){return info;},chips:function(){return chipEls;},cur:function(){return curCenter;},go:function(i){if(i===curCenter)return;flip(function(){applyCenter(i);});},remove:function(i){var ch=chipEls[i];if(!ch||chipEls.length<2)return false;ch.remove();chipEls.splice(i,1);titles.splice(i,1);info.splice(i,1);if(typeof cards!=='undefined'&&i<cards.length){if(cards[i]&&cards[i].parentNode)cards[i].remove();cards.splice(i,1);}var n=curCenter;if(i<n)n--;else if(i===n){var d=-1;info.forEach(function(it,j){if(d<0&&!it.published)d=j;});n=d>=0?d:Math.min(i,chipEls.length-1);}applyCenter(n);return true;}};
   function layout(centerIdx){applyCenter(centerIdx);}
   function flip(mutate){
     var vis=chipEls.filter(function(el){return !el.classList.contains('ch-hidden');});
@@ -1025,30 +1024,33 @@ a:hover{color:var(--blue)}
 })();
 </script>
 <script>(function(){var u=document.querySelector('#load .app-user');if(!u)return;u.querySelector('.app-user-btn').addEventListener('click',function(e){e.stopPropagation();u.classList.toggle('open');});document.addEventListener('click',function(e){if(!u.contains(e.target))u.classList.remove('open');});})();</script>
-<script src="audit.js"></script><script src="pool-threshold.js?v=56"></script>
+<script src="audit.js"></script><script src="pool-threshold.js?v=57"></script>
 <script>(function(){var l=document.getElementById('load');if(!l)return;l.classList.add('on','revealed');var cards=[].slice.call(document.querySelectorAll('.res-card'));if(!cards.length)return;var n=cards.length;var m=location.search.match(/[?&]c=(\d+)/);var i=m?Math.min(Math.max(+m[1],0),n-1):1;cards.forEach(function(c,k){c.classList.remove('slot-left','slot-center','slot-right');c.classList.add(k===i?'slot-center':k===(i-1+n)%n?'slot-left':'slot-right');});cards[i].click();})();</script>
-<script src="notifications.js?v=3"></script>
+<script src="notifications.js?v=6"></script>
 <script src="chat.js?v=2"></script>
-<script src="wallet-topup.js?v=26"></script>
-<script src="company-complete.js"></script><script src="mobile.js"></script>
-<script src="challenge-list.js?v=29"></script>
-<script src="review-tweaks.js?v=3"></script><script src="header-nav-tweaks.js?v=2" data-header-only></script>
+<script src="wallet-topup.js?v=28"></script>
+<script src="company-complete.js"></script><script src="mobile.js?v=8"></script><script src="keyboard.js?v=2"></script>
+<script src="challenge-list.js?v=32"></script>
+<script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=2" data-header-only></script>
 <script>TCTweaks.register({id:'cpage',title:'Candidates page layout',controls:[{key:'layout',label:'Layout',def:'spot',options:[['rows','Category rows'],['spot','Spotlight']]}],apply:function(){if(window.__poolRerender)window.__poolRerender();}});if(document.documentElement.getAttribute('data-tw-cpage-layout')==='tiers')TCTweaks.set('cpage','layout','spot');</script>
 <script>TCTweaks.register({id:'chpage',title:'Challenges page layout',controls:[{key:'layout',label:'Layout',def:'command',options:[['focus','Focus'],['command','Command centre'],['inbox','Inbox + pipeline']]}],apply:function(){if(window.__chLayout)window.__chLayout();}});</script>
-<script src="challenge-layouts.js?v=30"></script><script src="challenge-inbox.js?v=7"></script>
+<script src="challenge-layouts.js?v=38"></script><script src="challenge-inbox.js?v=7"></script><script src="challenge-mobile.js?v=29"></script>
 <script>TCTweaks.register({id:'thpos',title:'Hiring threshold',controls:[{key:'pos',label:'Placement',def:'list',options:[['card','Below stage card'],['list','Above candidate list']]}],apply:function(){window.dispatchEvent(new Event('tc-thpos'));}});</script>
 <script>TCTweaks.register({id:'cltype',title:'Challenge type filter',controls:[{key:'style',label:'Style',def:'seg',options:[['seg','Segmented'],['chips','Chips'],['tabs','Underline tabs']]}]});</script>
 <script id="mobile-reward-fix-js">(function(){
-function place(rw){var sp=rw.querySelector('.ch-split');if(!sp)return;if(window.innerWidth>760){rw.style.removeProperty('--split-x');return;}
-var r=rw.getBoundingClientRect(),w=Math.min(330,window.innerWidth-32),x=r.right-w;x=Math.max(16,Math.min(x,window.innerWidth-16-w));rw.style.setProperty('--split-x',(x-r.left)+'px');}
+function place(rw){var sp=rw.querySelector('.ch-split');if(!sp)return;if(window.innerWidth>760){rw.style.removeProperty('--split-x');sp.style.removeProperty('width');return;}
+var L=0,R=window.innerWidth,p=rw.parentElement;while(p&&p!==document.body){var cs=getComputedStyle(p);if(cs.overflowX!=='visible'||cs.overflow!=='visible'){var b=p.getBoundingClientRect();L=Math.max(L,b.left);R=Math.min(R,b.right);}p=p.parentElement;}
+var r=rw.getBoundingClientRect(),w=R-L-24,x=r.right-w;x=Math.max(L+12,Math.min(x,R-12-w));rw.style.setProperty('--split-x',(x-r.left)+'px');sp.style.setProperty('width',w+'px','important');}
+var q=0;function all(){document.querySelectorAll('.ch-reward').forEach(place);}
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains('ch-reward')){place(t);return;}}if(!q){q=1;requestAnimationFrame(function(){q=0;all();});}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
 ['mouseover','touchstart','focusin','click'].forEach(function(ev){document.addEventListener(ev,function(e){var rw=e.target.closest&&e.target.closest('.ch-reward');if(rw)place(rw);},{passive:true,capture:true});});
-window.addEventListener('resize',function(){document.querySelectorAll('.ch-reward').forEach(place);});
+window.addEventListener('resize',all);
 })();</script><script id="pop-exclusive-js">document.addEventListener('click',function(e){var t=e.target;if(!t.closest)return;
 if(t.closest('.ch-ai-attach'))document.querySelectorAll('.ch-pub-wrap.open').forEach(function(w){w.classList.remove('open');});
 if(t.closest('.ch-ai-pub'))document.querySelectorAll('.ch-att-pop.open').forEach(function(p){p.classList.remove('open','linking');});},true);</script>
 <script id="company-nav-js">document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.tw-nav a[data-nav]');if(!a)return;var k=a.getAttribute('data-nav'),pool=document.querySelector('.pool.on');
 if(k==='ch'){e.preventDefault();if(pool){var b=pool.querySelector('.pool-back');b&&b.click();}return;}
 if(k==='ca'){e.preventDefault();if(pool)return;var o=document.querySelector('.chsw-opt[data-mode="candidates"]');if(o)o.click();else location.href='Company - Challenges.html#pool';}},true);</script>
-<script src="company-dash.js"></script>
+<script src="company-dash.js?v=2"></script>
 </body>
 </html>

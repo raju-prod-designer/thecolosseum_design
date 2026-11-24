@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" class="app-shell">
-<head><script>try{var tcS=JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{};if(tcS.cdash&&tcS.cdash.show==='off')location.replace('Company - Challenges.html');}catch(e){}</script><style id="tc-fouc">html{visibility:hidden}</style><script>setTimeout(function(){var e=document.getElementById("tc-fouc");e&&e.remove();},1500);</script>
+<head><script>try{var tcS=(matchMedia('(max-width:760px)').matches?{}:JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{});if(tcS.cdash&&tcS.cdash.show==='off')location.replace('Company - Challenges.html');}catch(e){}</script><style id="tc-fouc">html{visibility:hidden}</style><script>setTimeout(function(){var e=document.getElementById("tc-fouc");e&&e.remove();},1500);</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>theColosseum — Company dashboard</title>
@@ -21,7 +21,6 @@ a:hover{color:var(--blue)}
 .app-user.open{z-index:200}
 .app-user-btn{width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff;padding:0;cursor:pointer;display:block;transition:border-color .18s,box-shadow .18s}
 .app-user-btn img{width:100%;height:100%;object-fit:cover;display:block}
-.app-user-btn:hover{border-color:var(--ink2)}
 .app-user.open .app-user-btn{border-color:var(--blue);box-shadow:0 0 0 3px rgba(103,141,198,.16)}
 .app-user-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:200;min-width:176px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(31,33,32,.16);padding:6px;display:none}
 .app-user.open .app-user-menu{display:block}
@@ -169,7 +168,7 @@ html[data-tw-nav-place]:not([data-tw-nav-place="page"])[data-tw-nav-dupes="hide"
 @media (min-width:900px){html[data-tw-dashl-layout="focus"] .db-act:first-child .db-tile{padding:0}html[data-tw-dashl-layout="focus"] .db-act:first-child .db-tile b{font-size:36px}html[data-tw-dashl-layout="focus"] .db-act:first-child .db-tile span{font-size:11px}}
 @media (max-width:640px){.db-act{grid-template-columns:68px minmax(0,1fr)}.db-act .db-btn{grid-column:2}}
 </style>
-<script id="nav-ca-hide">(function(){try{var s=JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{};if(s.chpage&&s.chpage.layout)document.documentElement.setAttribute('data-tw-chpage-layout',s.chpage.layout);}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
+<script id="nav-ca-hide">(function(){try{var s=(matchMedia('(max-width:760px)').matches?{}:JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{});document.documentElement.setAttribute('data-tw-chpage-layout',(s.chpage&&s.chpage.layout)||'command');}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="spark" viewBox="0 0 24 24"><path d="M12 2.5l2.3 6.4a1.3 1.3 0 0 0 .8.8l6.4 2.3-6.4 2.3a1.3 1.3 0 0 0-.8.8L12 21.5l-2.3-6.4a1.3 1.3 0 0 0-.8-.8L2.5 12l6.4-2.3a1.3 1.3 0 0 0 .8-.8z"></path></symbol></svg>
@@ -273,8 +272,47 @@ heat.addEventListener('mouseleave',function(){hTip.classList.remove('on');});
 document.getElementById('dbHeatNote').textContent=active+' days with submissions, '+wk+' of them in the last four weeks. Most arrive in the two days before a deadline.';
 })();
 </script>
-<script src="notifications.js?v=3"></script><script src="chat.js?v=2"></script><script src="company-complete.js"></script><script src="mobile.js"></script>
+<style id="db-touch-css">@media (hover:none){.db-rec:hover{transform:none}}#dbChart{touch-action:pan-y}</style><script id="db-touch-js">(function(){var svg=document.getElementById('dbChart'),heat=document.getElementById('dbHeat');
+if(svg){var n=svg.querySelectorAll('circle.hit').length;function at(x){var r=svg.getBoundingClientRect(),vx=(x-r.left)/r.width*320;return Math.max(0,Math.min(n-1,Math.round((vx-26)/(286/(n-1)))));}
+function fire(e){if(e.pointerType==='mouse')return;var c=svg.querySelector('circle.hit[data-i="'+at(e.clientX)+'"]');c&&c.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));}
+svg.addEventListener('pointerdown',fire);svg.addEventListener('pointermove',fire);}
+if(heat){var tip=document.querySelector('.db-tip');heat.addEventListener('click',function(e){var c=e.target.closest('i[data-w]');if(c)c.dispatchEvent(new MouseEvent('mousemove',{bubbles:true}));});
+document.addEventListener('touchstart',function(e){if(tip&&!e.target.closest('#dbHeat'))tip.classList.remove('on');},{passive:true});addEventListener('scroll',function(){tip&&tip.classList.remove('on');},{passive:true});}
+})();</script>
+<script src="notifications.js?v=6"></script><script src="chat.js?v=2"></script><script src="company-complete.js"></script><script src="mobile.js?v=8"></script><script src="keyboard.js?v=2"></script>
 <script>requestAnimationFrame(function(){var e=document.getElementById("tc-fouc");e&&e.remove();});</script>
-<script src="review-tweaks.js?v=3"></script><script src="header-nav-tweaks.js?v=2" data-header-only></script><script>if(window.TCTweaks)TCTweaks.register({id:"dashl",title:"Dashboard layout",controls:[{key:"layout",label:"Layout",def:"classic",options:[["classic","Briefing + sidebar"],["focus","Focus board"]]}]});</script><script src="company-dash.js"></script>
-</body>
+<script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=2" data-header-only></script><script>if(window.TCTweaks)TCTweaks.register({id:"dashl",title:"Dashboard layout",controls:[{key:"layout",label:"Layout",def:"classic",options:[["classic","Briefing + sidebar"],["focus","Focus board"]]}]});</script><script src="company-dash.js?v=2"></script>
+<style id="db-car-css">@media (min-width:641px){.db-more{display:none!important}}@media (max-width:640px){
+#dbActs.db-car{display:flex;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;margin:4px -18px 0;padding:2px 22px 4px;list-style:none}
+#dbActs.db-car::-webkit-scrollbar{display:none}
+#dbActs.db-car>.db-act{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto 1fr auto;gap:12px 0;margin:0;padding:16px!important;border:1px solid var(--line)!important;border-radius:18px;background:#fff;color:inherit;opacity:.5;transform:scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#dbActs.db-car>.db-act.is-cur{opacity:1;transform:none}
+#dbActs.db-car>.db-act.done.is-cur{opacity:.6}
+#dbActs.db-car>.db-act{position:relative}#dbActs.db-car .db-flag{position:absolute;top:38px;right:16px;transform:translateY(-50%);margin:0}#dbActs.db-car .db-why{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#dbActs.db-car .db-lg{grid-column:1!important;grid-row:1!important}#dbActs.db-car .db-act-m{grid-column:1!important;grid-row:2!important}#dbActs.db-car .db-btn{grid-column:1!important;grid-row:3!important;align-self:end;margin-top:2px!important}
+.db-3.db-car{display:flex!important;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;position:relative;margin:-8px calc(50% - 50vw) -22px;padding:8px 28px 28px}.db-3.db-car::-webkit-scrollbar{display:none}.db-3.db-car>.db-rec{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;margin:0;opacity:.5;transform:scale(.97);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s}.db-3.db-car>.db-rec.is-cur{opacity:1;transform:none}
+.db-more{display:none}@media (max-width:640px){.db-hello{justify-content:center;text-align:center}.db-hello>div:first-child{width:100%}.db-lede{text-align:center;margin-left:auto;margin-right:auto}.db-sec{flex-direction:column;align-items:center;text-align:center;gap:6px}.db-sec>a{display:none}.db-sec p{flex-basis:auto}.db-more{display:flex;justify-content:center;margin-top:0}.db-more a{display:flex;align-items:center;justify-content:center;width:100%;height:48px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink2);font-size:14px;font-weight:600;text-decoration:none}}
+.db-car-dots{display:none}
+.db-car+.db-car-dots{display:flex;justify-content:center;gap:6px;margin-top:12px}
+.db .db-3.db-car+.db-car-dots{margin-top:-10px}.db-car-dots i{width:6px;height:6px;border-radius:999px;background:var(--line);transition:width .25s,background .25s}
+.db-car-dots i.on{width:18px;background:var(--ink2)}
+}</style><script id="db-car-js">function dbCar(ul,attr){if(!ul)return;var root=document.documentElement,mq=matchMedia('(max-width:640px)'),orig=[].slice.call(ul.children),n=orig.length,built=false,t=0,cur=-1,dots;
+function want(){return mq.matches&&n>1&&root.getAttribute(attr)!=='list';}
+function clone(c){var x=c.cloneNode(true);x.classList.add('db-clone');x.setAttribute('aria-hidden','true');x.querySelectorAll('a,button').forEach(function(e){e.tabIndex=-1;});return x;}
+function pos(i){var c=ul.children[i];return c.offsetLeft-(ul.clientWidth-c.offsetWidth)/2;}
+function idx(){var k=ul.children,s=k[1].offsetLeft-k[0].offsetLeft;return Math.round((ul.scrollLeft-pos(0))/s);}
+function jump(i){ul.style.scrollSnapType='none';ul.scrollLeft=pos(i);void ul.offsetWidth;ul.style.scrollSnapType='';}
+function mark(){var i=idx();if(i===cur)return;cur=i;[].forEach.call(ul.children,function(c,j){c.classList.toggle('is-cur',j===i);});var r=((i%n)+n)%n;[].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===r);});}
+function settle(){var i=idx();if(i<n)jump(i+n);else if(i>=2*n)jump(i-n);cur=-1;mark();}
+function onScroll(){mark();clearTimeout(t);t=setTimeout(settle,140);}
+function build(){if(built)return;built=true;orig.slice().reverse().forEach(function(c){ul.insertBefore(clone(c),ul.firstChild);});orig.forEach(function(c){ul.appendChild(clone(c));});ul.classList.add('db-car');dots=document.createElement('div');dots.className='db-car-dots';dots.setAttribute('aria-hidden','true');dots.innerHTML=new Array(n+1).join('<i></i>');ul.after(dots);ul.addEventListener('scroll',onScroll,{passive:true});requestAnimationFrame(function(){jump(n);cur=-1;mark();});}
+function tear(){if(!built)return;built=false;ul.removeEventListener('scroll',onScroll);ul.querySelectorAll('.db-clone').forEach(function(x){x.remove();});orig.forEach(function(c){c.classList.remove('is-cur');});ul.classList.remove('db-car');dots&&dots.remove();ul.scrollLeft=0;}
+function sync(){want()?build():tear();}
+ul.addEventListener('click',function(e){var c=e.target.closest('.db-clone');if(!c)return;var k=[].indexOf.call(ul.children,c),o=orig[((k%n)+n)%n],tg=e.target.closest('a,button,.db-chk');if(tg&&!tg.closest('a[href]')){e.preventDefault();e.stopPropagation();var s=tg.className&&('.'+String(tg.className).split(' ')[0]),m=s&&o.querySelector(s);m&&m.click();}},true);
+new MutationObserver(function(){[].forEach.call(ul.querySelectorAll('.db-clone'),function(x,j){var o=orig[j%n];x.classList.toggle('done',o.classList.contains('done'));});}).observe(ul,{subtree:true,attributes:true,attributeFilter:['class']});
+mq.addEventListener?mq.addEventListener('change',sync):mq.addListener(sync);new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:[attr]});addEventListener('resize',function(){if(built)jump(cur>=0?cur:n);});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();}
+(function(){var s=document.querySelector('.db-sec'),g=document.querySelector('.db-sec + .db-3'),a=s&&s.querySelector('a');if(!g||!a)return;var m=document.createElement('div');m.className='db-more';var b=a.cloneNode(true);m.appendChild(b);g.after(m);})();
+dbCar(document.getElementById('dbActs'),'data-tw-cdashm-brief');dbCar(document.querySelector('.db-sec + .db-3'),'data-tw-cdashm-recs');
+if(window.TCTweaks)TCTweaks.register({id:"cdashm",mobileOnly:true,title:"Mobile dashboard",controls:[{key:"brief",label:"AI briefing on mobile",def:"carousel",options:[["carousel","Carousel"],["list","List"]]},{key:"recs",label:"Suggested for you on mobile",def:"carousel",options:[["carousel","Carousel"],["list","List"]]}]});</script></body>
 </html>

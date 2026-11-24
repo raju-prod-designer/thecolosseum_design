@@ -1,7 +1,7 @@
 /* Mobile keyboard: pan the focused field into the visible area above the on-screen keyboard. */
 (function(){if(window.__kbfix)return;window.__kbfix=1;
 var vv=window.visualViewport;if(!vv)return;
-var MQ=matchMedia('(max-width:820px)'),TOP=88,SKIP='.cc-comp,.cc-comp *,[data-kb-skip],[data-kb-skip] *';
+var MQ=matchMedia('(max-width:820px)'),TOP=88,SKIP='#testInput,.cc-comp,.cc-comp *,[data-kb-skip],[data-kb-skip] *';
 var cur=null,moved=[],timers=[],spacer=null;
 function editable(el){if(!el||!el.matches||el.matches(SKIP))return false;if(el.isContentEditable)return true;var t=el.tagName;if(t==='TEXTAREA'||t==='SELECT')return true;if(t!=='INPUT')return false;return !/^(checkbox|radio|file|range|button|submit|reset|color|hidden|image)$/i.test(el.type||'');}
 function kbH(){return Math.max(0,Math.round(innerHeight-vv.height));}
@@ -27,6 +27,8 @@ function schedule(){timers.forEach(clearTimeout);timers=[60,320,640].map(functio
 function reset(){moved.forEach(function(s){s.style.removeProperty('translate');delete s.dataset.kbOff;setTimeout(function(){if(!s.dataset.kbOff)s.style.removeProperty('transition');},300);});moved=[];pad(false);}
 document.addEventListener('focusin',function(e){if(!MQ.matches||!editable(e.target))return;cur=e.target;schedule();},true);
 document.addEventListener('focusout',function(){setTimeout(function(){if(!editable(document.activeElement)){cur=null;reset();}},150);},true);
+var de=document.documentElement;function vars(){var o=kbH()>=80&&MQ.matches;de.style.setProperty('--vvh',Math.round(vv.height)+'px');de.style.setProperty('--vvt',Math.round(vv.offsetTop)+'px');if(o!==de.classList.contains('kb-open')){de.classList.toggle('kb-open',o);if(o)setTimeout(function(){[].forEach.call(document.querySelectorAll('.test-chat,.cc-log'),function(c){if(c.offsetParent)c.scrollTop=c.scrollHeight;});},60);}}
+vv.addEventListener('resize',vars);vv.addEventListener('scroll',vars);vars();
 var rz=0;vv.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(kbH()<80){reset();return;}if(cur)reveal();},90);});
 document.addEventListener('input',function(e){if(e.target===cur&&e.target.tagName==='TEXTAREA')setTimeout(reveal,30);});
 })();

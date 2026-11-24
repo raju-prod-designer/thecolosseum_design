@@ -151,6 +151,7 @@ function rows(){
 }
 function empty(m){return '<div class="bf-row" style="grid-template-columns:1fr"><span class="bf-verd dim">'+esc(m)+'</span></div>';}
 
+window.__funds={stages:function(){return stages();},cur:function(){return stage;},go:function(n){goStage(n);},busy:function(){return swapping;}};
 var swapping=false;
 function goStage(n){
   if(n===stage||swapping||n<1)return;
@@ -169,7 +170,8 @@ function goStage(n){
     });
   },150);
 }
-function render(){
+function render(){_render();try{document.dispatchEvent(new CustomEvent('fundsrender'));}catch(e){}}
+function _render(){
   var S=stages(),st=S[stage];
   $('bfSlide').innerHTML=S.map(function(s,i){
     if(i===0)return '';
@@ -324,7 +326,7 @@ function disputeModal(i){
 
 function topUpModal(){
   open('<h3>Add funds to wallet</h3><p class="md-sub">Wallet funds sit outside escrow. Use them to fund challenges instantly without a card charge each time.</p>'
-    +'<span class="fl-lbl">Amount</span>'
+    +'<span class="fl-lbl">Add amount</span>'
     +'<div class="amt-in"><i>$</i><input id="tAmt" type="text" value="2,000" inputmode="numeric" /></div>'
     +'<div class="split"><div><span>Current balance</span><b>'+money(wallet)+'</b></div><div class="tot"><span>New balance</span><b id="tNew">'+money(wallet+2000)+'</b></div></div>'
     +'<span class="fl-lbl" style="margin:20px 0 7px">Funding method</span>'

@@ -42,7 +42,7 @@ var CSS=`
 .wt-line:hover{border-color:var(--ink2);color:var(--blue)}
 .wt-ok{text-align:center;padding:8px 0 0}
 .wt-ok-ic{width:52px;height:52px;border-radius:50%;background:rgba(47,109,74,.1);display:grid;place-items:center;margin:0 auto 16px}
-.wt-ok-ic svg{width:24px;height:24px;stroke:var(--green);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.wt-ok-ic svg{width:24px;height:24px;stroke:var(--green,#2f6d4a);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 `;
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 var mb=document.createElement('div');mb.className='wt-mb';mb.innerHTML='<div class="wt-md"></div>';document.body.appendChild(mb);
@@ -59,7 +59,7 @@ document.addEventListener('input',function(e){if(e.target.closest&&e.target.clos
 document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.wt-set');if(!b)return;e.preventDefault();e.stopPropagation();var rw=b.closest('.ch-reward');if(!rw)return;if(document.activeElement&&rw.contains(document.activeElement))document.activeElement.blur();rw.classList.remove('split-open','rw-need');var a=rw.querySelector('.rw-ask');if(a)a.remove();rw.classList.add('rw-closed');rw.addEventListener('mouseleave',function f(){rw.classList.remove('rw-closed');rw.removeEventListener('mouseleave',f);});},true);
 function topUp(){
   open('<h3>Add funds to wallet</h3><p class="wt-sub">Wallet funds sit outside escrow. Use them to fund challenges instantly without a card charge each time.</p>'
-    +'<span class="wt-lbl">Amount</span><div class="wt-amt"><i>$</i><input id="wtAmt" type="text" value="2,000" inputmode="numeric" /></div>'
+    +'<span class="wt-lbl">Add amount</span><div class="wt-amt"><i>$</i><input id="wtAmt" type="text" value="2,000" inputmode="numeric" /></div>'
     +'<div class="wt-sum"><div><span>Current balance</span><b>'+money(wallet)+'</b></div><div class="tot"><span>New balance</span><b id="wtNew">'+money(wallet+2000)+'</b></div></div>'
     +'<span class="wt-lbl" style="margin:20px 0 7px">Funding method</span>'
     +'<div class="wt-pm"><span class="wt-pm-ic">VISA</span><span class="wt-pm-id"><b>Visa ···· 4242</b><span>NimbusLab GmbH · exp 09/28</span></span><button class="wt-line" type="button">Change</button></div>'

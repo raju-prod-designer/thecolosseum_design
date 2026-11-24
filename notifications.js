@@ -30,9 +30,9 @@ var CSS=`
 .np-ico.warn{background:oklch(0.72 0.13 70 / 0.18)}
 .np-ico.warn svg{stroke:oklch(0.55 0.12 60)}
 .np-body{min-width:0}
-.np-t{font-size:12.5px;font-weight:700;line-height:1.35;margin:0 0 3px;color:var(--ink2)}
-.np-d{font-size:11.5px;line-height:1.45;color:#5f6360;margin:0;text-wrap:pretty}
-.np-time{font-size:10.5px;font-weight:600;color:#9a9d99;margin-top:5px}
+.np-t{font-size:12.5px;font-weight:700;letter-spacing:.012em!important;line-height:1.35;margin:0 0 3px;color:var(--ink2)}
+.np-d{font-size:11.5px;font-weight:400!important;letter-spacing:.018em!important;line-height:1.5;color:#5f6360;margin:0;text-wrap:pretty}
+.np-time{font-size:10.5px;font-weight:500!important;letter-spacing:.02em!important;color:#9a9d99;margin-top:5px}
 .np-foot{padding:10px 15px;border-top:1px solid var(--line);text-align:center;font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer}
 .np-foot:hover{color:var(--blue)}
 .pool-top .app-actions,.cprof-topbar .app-actions{right:34px}
@@ -87,7 +87,7 @@ function build(user){
   n.className='app-notif';
   n.innerHTML='<button class="app-notif-btn" type="button" aria-label="Notifications">'+BELL+'<span class="app-notif-dot">3</span></button>'+
     '<div class="app-notif-panel"><div class="np-head"><span class="np-title">Notifications</span><button class="np-clear" type="button">Mark all read</button></div>'+
-    '<div class="np-list">'+items(data)+'</div><div class="np-foot">View all activity</div></div>';
+    '<div class="np-list">'+items(data)+'</div></div>';
   user.parentNode.insertBefore(wrap,user);
   wrap.appendChild(n);wrap.appendChild(user);
   PAIRS.push([wrap,user]);syncVis();
