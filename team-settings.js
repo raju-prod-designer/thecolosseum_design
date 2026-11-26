@@ -34,7 +34,7 @@ function roleSel(m){return roleDD(roleOf(m.perms),'Role for '+m.name);}
 function row(m){
  var op=ui.open===m.id,cf=ui.confirm===m.id,n=m.owner?ALL.length:m.perms.length;
  var h='<div class="tm-row'+(op?' open':'')+'" data-id="'+m.id+'">'
-  +'<div class="tm-m">'+av(m)+'<div><b>'+esc(m.name)+(m.owner?'<span class="tm-tag">Owner</span>':'')+(m.invited?'<span class="tm-tag inv">Invited</span>':'')+'</b><em>'+esc(m.email)+(m.invited?' · <button type="button" class="tm-lnk" data-act="resend">'+(m.resent?'Sent':'Resend')+'</button>':'')+'</em></div></div>'
+  +'<div class="tm-m">'+av(m)+'<div><b><span class="tm-nm">'+esc(m.name)+'</span>'+(m.owner?'<span class="tm-tag">Owner</span>':'')+(m.invited?'<span class="tm-tag inv">Invited</span>':'')+'</b><em>'+esc(m.email)+(m.invited?' · <button type="button" class="tm-lnk" data-act="resend">'+(m.resent?'Sent':'Resend')+'</button>':'')+'</em></div></div>'
   +(m.owner?'<span class="tm-fixed">Super admin</span>':roleSel(m))
   +'<button type="button" class="tm-pb" data-act="perms" aria-expanded="'+op+'"><span>'+n+'/'+ALL.length+'</span>Permissions'+CHEV+'</button>'
   +(m.owner?'<span></span>':'<button type="button" class="tm-rm" data-act="rm" aria-label="Remove '+esc(m.name)+'">'+X+'</button>');

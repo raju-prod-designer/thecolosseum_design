@@ -32,6 +32,9 @@ html[data-tw-header-style] .app-top{zoom:1!important;width:auto!important;align-
 html[data-tw-header-style] .app-top::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,255,255,.5);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);pointer-events:none}
 html[data-tw-header-style] .app-top>.app-actions,html[data-tw-header-style] .app-top>.app-user,html[data-tw-header-style] .app-top>.app-hb{right:16px!important}
 html[data-tw-header-sticky="on"] .app-top{top:0!important}
+html.app-shell .load.detailed .load-logo,html.app-shell .pool-top{top:0!important;left:0!important;right:0!important;margin:0!important;min-height:56px!important;padding:10px 16px!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;font-size:18px!important}
+html.app-shell .pool-top{background:#f7f7f5!important}
+html.app-shell .load.detailed .load-logo>.app-actions,html.app-shell .load.detailed .load-logo>.app-user,html.app-shell .load.detailed .load-logo>.app-hb,html.app-shell .pool-top>.app-actions,html.app-shell .pool-top>.app-hb{right:16px!important}
 }`;
 var hs=document.createElement('style');hs.id='tw-header-css';hs.textContent=hcss;document.head.appendChild(hs);
 function onScroll(){var t=document.querySelector('.app-top');if(t)t.classList.toggle('tw-scrolled',window.scrollY>4);}

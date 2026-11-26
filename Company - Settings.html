@@ -2,7 +2,7 @@
 <html lang="en" class="app-shell">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="format-detection" content="telephone=no,date=no,address=no,email=no" />
 <title>theColosseum — Company settings</title>
 <link rel="stylesheet" href="colosseum.css" /><link rel="stylesheet" href="app-shell.css?v=2" />
 <style>
@@ -97,6 +97,8 @@ a:hover{color:var(--blue)}
 .tm-note{grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--t-mute)}
 .tm-conf{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-radius:12px;background:oklch(0.6 0.13 25 / .06);font-size:13px;line-height:1.5;color:var(--t-body)}.tm-conf b{color:var(--ink2)}.tm-conf>div{display:flex;gap:8px}
 @media (max-width:640px){.tm-hd{flex-direction:column}.tm-inv{grid-template-columns:minmax(0,1fr)}.tm-row{grid-template-columns:minmax(0,1fr) 34px;row-gap:10px}.tm-m{grid-column:1}.tm-rm,.tm-row>span:last-of-type{grid-column:2;grid-row:1}.tm-dd,.tm-fixed{grid-column:1}.tm-pb{grid-column:1/-1;justify-self:start;padding-left:0}.tm-perms{grid-template-columns:minmax(0,1fr);padding-left:0}.st-sec{padding:22px 18px}}
+@media (max-width:640px){.tm-row{grid-template-columns:minmax(0,1fr) 44px;column-gap:10px;row-gap:0;padding:18px 16px 6px}.tm-m{gap:14px;align-items:center}.tm-av{width:48px;height:48px}.tm-m b{font-size:17px;gap:8px;white-space:normal;flex-wrap:wrap;line-height:1.25}.tm-tag{font-size:11.5px;padding:3px 9px;letter-spacing:.03em}.tm-m em{font-size:14px;margin-top:4px}.tm-rm{width:44px;height:44px;align-self:start}.tm-fixed,.tm-dd{grid-column:1/-1;margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}.tm-fixed{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:0;font-size:15px;font-weight:600;color:var(--ink2)}.tm-fixed:before,.tm-dd:before{content:"Role";font-size:15px;font-weight:500;color:var(--t-mute)}.tm-dd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:6px}.tm-dd .tm-dd-btn{width:auto;min-width:160px;min-height:44px;font-size:15px}.tm-pb{grid-column:1/-1;justify-self:stretch;width:100%;justify-content:flex-start;min-height:52px;padding:0;border-top:1px solid var(--line);border-radius:0;font-size:15px;font-weight:500;color:var(--t-mute)}.tm-pb:hover{background:none}.tm-pb span{order:2;margin-left:auto;font-size:15px;font-weight:600;color:var(--ink2)}.tm-pb svg{order:3;width:18px;height:18px;color:var(--ink2)}.tm-perms,.tm-note,.tm-conf{margin-bottom:12px}}
+a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important;pointer-events:none}
 </style>
 <style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><script id="nav-ca-hide">(function(){try{var s=(matchMedia('(max-width:760px)').matches?{}:JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{});document.documentElement.setAttribute('data-tw-chpage-layout',(s.chpage&&s.chpage.layout)||'command');}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
 <style id="pw-forgot-css">.st-acts #pwForgot{font-size:13px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 20px;text-decoration:none;transition:border-color .15s}.st-acts #pwForgot:hover{border-color:var(--ink2);color:var(--ink2)}@media (max-width:640px){.st-acts:has(#pwForgot){flex-direction:column;align-items:stretch;gap:10px}.st-acts:has(#pwForgot)>button{width:100%;height:48px;padding:0 20px;font-size:14px;justify-content:center}}</style>
@@ -159,9 +161,9 @@ a:hover{color:var(--blue)}
   document.getElementById('pwResend').addEventListener('click',function(){this.textContent='Sent';this.disabled=true;});
 })();
 </script>
-<script src="notifications.js?v=6"></script><script src="chat.js?v=2"></script><script src="company-complete.js"></script><script src="mobile.js?v=8"></script><script src="keyboard.js?v=2"></script>
+<script src="notifications.js?v=6"></script><script src="chat.js?v=2"></script><script src="company-complete.js"></script><script src="mobile.js?v=21"></script><script src="keyboard.js?v=2"></script>
 <script src="company-dash.js?v=2"></script><script src="team-settings.js?v=2"></script>
-<script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=2" data-header-only></script>
+<script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=3" data-header-only></script>
 <style id="st-mobile-css">@media (max-width:640px){.st-row2,.st-grid{grid-template-columns:minmax(0,1fr)}}</style><script src="company-mobile.js?v=4"></script>
 </body>
 </html>
