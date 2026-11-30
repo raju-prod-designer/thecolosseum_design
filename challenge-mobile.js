@@ -277,8 +277,16 @@ MQ.addEventListener?MQ.addEventListener('change',function(){if(host.querySelecto
 document.addEventListener('chcenter',function(){cache={};var b=host.querySelector('.bf');if(!(car&&b&&b.contains(car))){car=null;keys='';}setTimeout(watch,0);});
 })();
 /* open a top-match candidate inside the full candidates view */
-window.__chMobPick=function(name){var q=String(name||'').trim().toLowerCase(),f=q.split(' ')[0],n=0;(function go(){var rows=[].slice.call(document.querySelectorAll('.pool .lxs-row'));if(!rows.length){if(n++<40)setTimeout(go,60);return;}
-  var nm=function(r){var e=r.querySelector('.lxs-nm');return(e?e.textContent:'').trim().toLowerCase();};var t=rows.filter(function(r){return nm(r)===q;})[0]||rows.filter(function(r){return f&&nm(r).split(' ')[0]===f;})[0];if(t)t.click();})();};
+window.__chMobPick=function(name){var q=String(name||'').trim().toLowerCase(),f=q.split(' ')[0],n=0,R=document.documentElement;
+  if(!document.getElementById('pm-peek-css')){var st=document.createElement('style');st.id='pm-peek-css';st.textContent='html.pm-peek .pool{visibility:hidden!important;transition:none!important}html.pm-peek .pool .cprof,html.pm-peek .pool .pm-cpbd,html.pm-peek .fitm{visibility:visible!important}';document.head.appendChild(st);}
+  R.classList.add('pm-peek');
+  function end(){R.classList.remove('pm-peek');}
+  function nm(r){var e=r.querySelector('.lxs-nm,.prw-nm,.pc-nm,b,h4');return(e?e.textContent:r.textContent).trim().toLowerCase();}
+  function watch(){var t0=Date.now(),mo=new MutationObserver(chk);mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
+    function chk(){if(Date.now()-t0<400)return;setTimeout(function(){var fit=document.querySelector('.fitm.on'),prof=document.querySelector('.cprof.on');if(fit||prof)return;mo.disconnect();var b=document.querySelector('.pool .pool-back');if(b)b.click();setTimeout(end,460);},60);}}
+  (function go(){var rows=[].slice.call(document.querySelectorAll('.pool .lxs-row[data-sp],.pool .prw[data-i],.pool .pc[data-i]'));if(!rows.length){if(n++<40)setTimeout(go,60);else end();return;}
+    var t=rows.filter(function(r){return nm(r)===q;})[0]||rows.filter(function(r){return f&&nm(r).split(' ')[0]===f;})[0]||rows.filter(function(r){return f&&r.textContent.toLowerCase().indexOf(f)>=0;})[0];
+    if(!t){end();return;}t.click();setTimeout(function(){if(!document.querySelector('.fitm.on')){end();return;}watch();},80);})();};
 /* publish blocked by empty reward: bring the reward dropdown into view */
 new MutationObserver(function(ms){if(!MQ.matches)return;for(var i=0;i<ms.length;i++){var t=ms[i].target;if(t.classList&&t.classList.contains('rw-need')&&!(ms[i].oldValue||'').match(/\brw-need\b/)){setTimeout(function(){var sc=t.closest('.chm-ds-b')||view,top=sc.scrollTop+t.getBoundingClientRect().top-sc.getBoundingClientRect().top-(sc===view?120:16);sc.scrollTo({top:Math.max(0,top),behavior:'smooth'});},80);return;}}}).observe(load,{subtree:true,attributes:true,attributeFilter:['class'],attributeOldValue:true});
 /* threshold dropdown: native OS picker on mobile */

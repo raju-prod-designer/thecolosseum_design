@@ -8,6 +8,7 @@ var css='@media (min-width:641px){}'
 +'@media (min-width:641px){html .pool .lxs-panel .fitm-scroll,html .pool.pool-embed .lxs-panel .fitm-scroll{flex:1;min-height:0;max-height:none!important}}'
 /* toolbar */
 +P+'.all-tools{gap:8px!important}}'
++P+'.all-sec{row-gap:14px!important}}'+P+'.all-head{margin-bottom:0!important}}'
 +P+'.all-search input{height:36px!important;width:240px!important;font-size:13.5px!important}}'
 +P+'.all-tools .cha-btn{height:36px;box-sizing:border-box;font-size:13.5px!important;padding:0 14px!important}}'
 /* roster */

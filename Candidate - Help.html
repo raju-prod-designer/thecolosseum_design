@@ -1,0 +1,116 @@
+<!doctype html>
+<html class="app-shell" lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>theColosseum — Help</title>
+<link rel="stylesheet" href="colosseum.css" /><link rel="stylesheet" href="app-shell.css" />
+<style>
+:root{--blue:#678DC6;--field:#f4f4f3;--line:#e6e4df;--ink2:#1c1d1c}
+html,body{height:auto}
+html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{background:#fff;color:var(--ink2);margin:0}
+a{color:var(--ink2);text-decoration:none;font-weight:600}
+a:hover{color:var(--blue)}
+.app{min-height:100vh;height:auto;overflow:visible;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;padding:30px 32px 60px;zoom:0.9}
+.app-top{width:100%;position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:30px}
+.app-logo{font-weight:800;font-size:26px;letter-spacing:-0.03em;color:var(--ink2);line-height:1}
+.app-logo .the{font-weight:400}
+.app-back{position:absolute;left:0;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:13.5px;font-weight:600;color:var(--ink2);background:transparent;border:0;padding:0;cursor:pointer;text-decoration:none}
+.app-back:hover{color:var(--blue)}
+.app-back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app-user{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.app-user.open{z-index:200}
+.app-user-btn{width:26px;height:26px;border-radius:50%;overflow:hidden;border:1px solid var(--line);background:#fff;padding:0;cursor:pointer;display:block;transition:border-color .18s,box-shadow .18s}
+.app-user-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.app-user.open .app-user-btn{border-color:var(--blue);box-shadow:0 0 0 3px rgba(103,141,198,.16)}
+.app-user-menu{position:absolute;top:calc(100% + 10px);right:0;z-index:200;min-width:176px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(31,33,32,.16);padding:6px;display:none}
+.app-user.open .app-user-menu{display:block}
+.app-user-opt{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink2)}
+.app-user-opt+.app-user-opt{margin-top:2px}
+.app-user-opt:hover{background:var(--field)}
+.app-user-opt svg{width:17px;height:17px;stroke:var(--ink2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app-user-sep{border-top:1px solid var(--line);margin:5px 4px}
+.app-user-opt.danger{color:oklch(0.6 0.13 25)}
+.app-user-opt.danger svg{stroke:oklch(0.6 0.13 25)}
+
+.page{width:100%;max-width:680px}
+.st-title{font-family:"P22Mackinac",serif;font-weight:500;font-size:32px;letter-spacing:-0.02em;line-height:1.1;margin:0 0 6px}
+.st-sub{font-size:14.5px;color:var(--t-body);margin:0 0 30px}
+.st-sec{border:1px solid var(--line);border-radius:18px;padding:26px 28px;background:#fff}
+.st-sec+.st-sec{margin-top:20px}
+.st-h{font-family:"P22Mackinac",serif;font-weight:500;font-size:20px;letter-spacing:-0.01em;margin:0 0 4px}
+.st-p{font-size:13.5px;line-height:1.6;color:var(--t-body);margin:0 0 20px;text-wrap:pretty}
+.st-form{display:grid;gap:14px}
+.st-fld{display:grid;gap:7px}
+.st-lbl{font-size:12.5px;font-weight:700;color:var(--ink2)}
+.st-in{width:100%;box-sizing:border-box;font-family:inherit;font-size:14.5px;color:var(--ink2);background:var(--field);border:1px solid var(--field);border-radius:999px;padding:12px 18px;outline:none;transition:border-color .15s,box-shadow .15s,background .15s}
+.st-in::placeholder{color:var(--t-faint)}
+.st-in:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(103,141,198,.16);background:#fff}
+.st-in.bad{border-color:oklch(0.6 0.13 25)}
+.st-row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.st-hint{font-size:12px;color:var(--t-mute);margin:0}
+.st-msg{font-size:12.5px;font-weight:600;margin:0;min-height:18px}
+.st-msg.err{color:oklch(0.55 0.14 25)}
+.st-msg.ok{color:#2f6d4a}
+.st-acts{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:4px}
+.st-btn{font-family:inherit;font-size:13px;font-weight:600;color:#fff;background:var(--ink2);border:1px solid var(--ink2);border-radius:999px;padding:10px 20px;cursor:pointer;transition:opacity .15s;display:inline-flex;align-items:center;gap:8px}
+.st-btn:hover{opacity:.85}
+.st-btn[disabled]{opacity:.5;cursor:default}
+.st-btn.ghost{color:var(--ink2);background:#fff;border-color:var(--line)}
+.st-btn.ghost:hover{opacity:1;border-color:var(--ink2)}
+.st-btn.danger{color:oklch(0.55 0.14 25);background:#fff;border-color:var(--line)}
+.st-btn.danger:hover{opacity:1;border-color:oklch(0.55 0.14 25)}
+.st-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.st-link{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink2);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.st-link:hover{color:var(--blue);text-decoration-color:var(--blue)}
+.st-reset{display:none;margin-top:18px;padding:14px 16px;border-radius:14px;background:var(--field);font-size:13px;line-height:1.55;color:var(--t-body)}
+.st-reset.on{display:block}
+.st-reset b{color:var(--ink2)}
+.st-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 11px;background:var(--field);color:var(--t-mute);border:1px solid var(--line)}
+.st-badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-badge.on{color:#2f6d4a;background:rgba(47,109,74,.08);border-color:rgba(47,109,74,.2)}
+.st-hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px}
+.st-hrow .st-h{margin:0}
+.st-acct{display:none}
+.st-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.st-kv{border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.st-kv .k{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--t-faint);margin:0 0 4px}
+.st-kv .v{font-size:14px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.st-pay.connected .st-acct{display:block}
+.st-pay.connected .st-empty{display:none}
+.st-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:stSpin .7s linear infinite}
+@keyframes stSpin{to{transform:rotate(360deg)}}
+@media (max-width:640px){.st-row2,.st-grid{grid-template-columns:minmax(0,1fr)}.st-sec{padding:22px 20px}}
+</style>
+<style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><style id="pw-forgot-css">.st-acts #pwForgot{font-size:13px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 20px;text-decoration:none;transition:border-color .15s}.st-acts #pwForgot:hover{border-color:var(--ink2);color:var(--ink2)}@media (max-width:640px){.st-acts:has(#pwForgot),.st-acts:has(#payConnect){flex-direction:column;align-items:stretch;gap:10px}.st-acts:has(#pwForgot)>button,.st-acts:has(#payConnect)>button{width:100%;height:48px;padding:0 20px;font-size:14px;justify-content:center}}</style>
+</head>
+<body>
+<div class="app">
+  <div class="app-top">
+    <a class="app-logo" href="Candidate - Dashboard.html" style="text-decoration:none;color:inherit"><span class="tc-mark"><svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#648dc6" d="M1 1H16V8H8V34H16V41H1ZM39 1H24V8H32V34H24V41H39Z"></path></svg></span><span class="the">the</span>Colosseum</a>
+    <nav class="tw-nav" aria-label="Main"><a href="Candidate - Dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Dashboard</a><span class="sep"></span><a href="Candidate - Webapp copy.html"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>Challenges &amp; Jobs</a><span class="sep"></span><a href="Candidate - My applications.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/></svg>My applications</a><span class="sep"></span><a href="Candidate - Leaderboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="20" x2="20" y2="20"/><rect x="5" y="12" width="4" height="8"/><rect x="10" y="7" width="4" height="13"/><rect x="15" y="10" width="4" height="10"/></svg>Leaderboard</a></nav>
+    <div class="app-user">
+      <button class="app-user-btn" type="button" aria-label="Account menu"><img src="assets/candidate-profile.png" alt="Your profile" /></button>
+      <div class="app-user-menu">
+        <div class="app-user-opt" data-go="profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/></svg><span>Profile</span></div>
+        <div class="app-user-opt" data-go="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></div>
+        <div class="app-user-sep"></div>
+        <div class="app-user-opt danger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Log out</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page hp" id="help" data-side="candidate"></div>
+</div>
+<script>
+(function(){var u=document.querySelector('.app-user');u.querySelector('.app-user-btn').addEventListener('click',function(e){e.stopPropagation();u.classList.toggle('open');});document.addEventListener('click',function(){u.classList.remove('open');});var gp=u.querySelector('[data-go="profile"]');if(gp)gp.addEventListener('click',function(){location.href='Candidate - Profile.html';});})();
+</script>
+<script src="notifications.js?v=6"></script>
+<script src="chat.js?v=2"></script>
+<script src="candidate-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
+<script>/*__goSettings*/document.querySelectorAll('[data-go="settings"]').forEach(function(el){el.addEventListener('click',function(){location.href='Candidate - Settings.html';});});</script>
+<script src="review-tweaks.js?v=4"></script><script src="header-nav-tweaks.js?v=4"></script>
+<script src="help-menu.js"></script><script src="help.js"></script>
+</body>
+</html>
