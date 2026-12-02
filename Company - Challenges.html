@@ -1022,19 +1022,20 @@ a:hover{color:var(--blue)}
 })();
 </script>
 <script>(function(){var u=document.querySelector('#load .app-user');if(!u)return;u.querySelector('.app-user-btn').addEventListener('click',function(e){e.stopPropagation();u.classList.toggle('open');});document.addEventListener('click',function(e){if(!u.contains(e.target))u.classList.remove('open');});})();</script>
-<script src="audit.js"></script><script src="pool-threshold.js?v=64"></script><script src="pool-mobile.js?v=25"></script><script src="pool-spot.js?v=9"></script>
+<script src="audit.js"></script><script src="pool-threshold.js?v=68"></script><script src="pool-mobile.js?v=26"></script><script src="pool-spot.js?v=9"></script>
 <script>(function(){var l=document.getElementById('load');if(!l)return;l.classList.add('on','revealed');var cards=[].slice.call(document.querySelectorAll('.res-card'));if(!cards.length)return;var n=cards.length;var m=location.search.match(/[?&]c=(\d+)/);var i=m?Math.min(Math.max(+m[1],0),n-1):1;cards.forEach(function(c,k){c.classList.remove('slot-left','slot-center','slot-right');c.classList.add(k===i?'slot-center':k===(i-1+n)%n?'slot-left':'slot-right');});cards[i].click();})();</script>
 <script src="notifications.js?v=6"></script><script src="help-menu.js"></script>
 <script src="chat.js?v=2"></script>
-<script src="wallet-topup.js?v=30"></script>
+<script src="wallet-topup.js?v=31"></script>
 <script src="company-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
 <script src="challenge-list.js?v=32"></script>
 <script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=3" data-header-only></script>
 <script>TCTweaks.register({id:'cpage',title:'Candidates page layout',controls:[{key:'layout',label:'Layout',def:'spot',options:[['rows','Category rows'],['spot','Spotlight']]}],apply:function(){if(window.__poolRerender)window.__poolRerender();}});if(document.documentElement.getAttribute('data-tw-cpage-layout')==='tiers')TCTweaks.set('cpage','layout','spot');</script>
 <script>TCTweaks.register({id:'chpage',title:'Challenges page layout',controls:[{key:'layout',label:'Layout',def:'command',options:[['focus','Focus'],['command','Command centre'],['inbox','Inbox + pipeline']]}],apply:function(){if(window.__chLayout)window.__chLayout();}});</script>
-<script src="challenge-layouts.js?v=41"></script><script src="challenge-inbox.js?v=7"></script><script src="challenge-mobile.js?v=23"></script>
+<script src="challenge-layouts.js?v=43"></script><script src="challenge-inbox.js?v=7"></script><script src="challenge-mobile.js?v=24"></script>
 <script>TCTweaks.register({id:'thpos',title:'Hiring threshold',controls:[{key:'pos',label:'Placement',def:'list',options:[['card','Below stage card'],['list','Above candidate list']]}],apply:function(){window.dispatchEvent(new Event('tc-thpos'));}});</script>
 <script>TCTweaks.register({id:'cltype',title:'Challenge type filter',controls:[{key:'style',label:'Style',def:'seg',options:[['seg','Segmented'],['chips','Chips'],['tabs','Underline tabs']]}]});</script>
+<script>TCTweaks.register({id:'chsetup',title:'Timeline & reward entry',controls:[{key:'ui',label:'Style',def:'chips',options:[['chips','Header chips'],['inline','In the brief'],['guided','Assistant asks'],['steps','Publish steps']]}],apply:function(){if(window.__csApply)window.__csApply();}});</script><script src="challenge-setup.js?v=7"></script>
 <script id="mobile-reward-fix-js">(function(){
 function place(rw){var sp=rw.querySelector('.ch-split');if(!sp)return;if(window.innerWidth>760){rw.style.removeProperty('--split-x');sp.style.removeProperty('width');return;}
 var L=0,R=window.innerWidth,p=rw.parentElement;while(p&&p!==document.body){var cs=getComputedStyle(p);if(cs.overflowX!=='visible'||cs.overflow!=='visible'){var b=p.getBoundingClientRect();L=Math.max(L,b.left);R=Math.min(R,b.right);}p=p.parentElement;}
@@ -1050,6 +1051,6 @@ if(t.closest('.ch-ai-pub'))document.querySelectorAll('.ch-att-pop.open').forEach
 if(k==='ch'){e.preventDefault();if(pool){var b=pool.querySelector('.pool-back');b&&b.click();}return;}
 if(k==='ca'){e.preventDefault();if(pool)return;var o=document.querySelector('.chsw-opt[data-mode="candidates"]');if(o)o.click();else location.href='Company - Challenges.html#pool';}},true);</script>
 <script src="company-dash.js?v=2"></script>
-<script src="reward-sheet.js"></script>
+<script src="reward-sheet.js?v=2"></script>
 </body>
 </html>

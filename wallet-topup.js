@@ -1,6 +1,6 @@
 /* Wallet "Add funds" button in the reward dropdown -> in-place top-up modal. Self-contained styles (wt- prefix). */
 (function(){
-var wallet=2150;
+var wallet=2150;window.__wallet=function(){return wallet;};
 function money(n){return '$'+n.toLocaleString('en-US');}
 var CSS=`
 .wt-acts{display:flex;gap:8px;margin:4px 6px}

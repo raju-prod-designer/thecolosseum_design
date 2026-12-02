@@ -1235,6 +1235,7 @@ function calibrate(cands,req,active,target){
 }
 
 /* Lift a handful of the strongest matches into the 90s, varied per challenge. */
+function PAV(c,s){return c.pic||('https://i.pravatar.cc/'+s+'?u='+encodeURIComponent(c.name));}
 function elevate(cands,req,title){
   var seed=0,t=String(title||'');for(var i=0;i<t.length;i++)seed=(seed*31+t.charCodeAt(i))>>>0;
   function r(){seed=(seed*1103515245+12345)>>>0;return (seed>>>16)/65536;}
@@ -1277,7 +1278,7 @@ function score(c,req,active){
   var ai=AVAIL.indexOf(c.avail),want=req.avail.length;
   var availFit=ai<want?100-ai*8:Math.max(30,72-ai*14);
   var rel=Math.round(c.onTime*0.5+c.winRate*0.5);
-  var overall=Math.round(skillFit*0.42+soft*0.26+availFit*0.14+rel*0.18);
+  var overall=Math.round(skillFit*0.42+soft*0.26+availFit*0.14+rel*0.18);if(c.mFix)overall=c.mFix;
   var gates=[
     {k:'Track match',ok:c.track===req.track,txt:c.track===req.track?'Matches the challenge track':'Different discipline'},
     {k:'Skill overlap',ok:hit.length>=2,txt:hit.length+' of '+req.skills.length+' required skills evidenced'},
@@ -1388,12 +1389,18 @@ function open(initial){
   document.addEventListener('click',function(e){if(!e.target.isConnected)return;if(!el.contains(e.target)||!e.target.closest('.cha-dd')){DDS.forEach(function(d){d.classList.remove('open');});}});
 
   function short6(s){var w=String(s||'').trim().split(/\s+/);return w.length>6?w.slice(0,6).join(' ')+'\u2026':w.join(' ');}
+  function applyLeaders(){var L=(window.__chLeaders||{})[challenge.title];if(!L||!L.length)return;
+    var rows=cands.map(function(c){return{c:c,s:score(c,req,TOP_ACTIVE)};});rows.sort(function(a,b){return ((b.s.pass?1:0)-(a.s.pass?1:0))||(b.s.overall-a.s.overall);});
+    var SN=['Novak','Berg','Rahman','Haddad','Qureshi','Kowalski','Sato','Moreau','Okafor','Brandt'];
+    var usedSN={};L.slice(0,5).forEach(function(l,k){var r=rows[k],nm=String(l.name||'').trim();if(!r||!nm)return;var si=(nm.charCodeAt(0)+nm.length+k)%SN.length;while(usedSN[si])si=(si+1)%SN.length;usedSN[si]=1;var full=/\s/.test(nm)?nm:nm+' '+SN[si];r.c.name=full;if(l.pic)r.c.pic=l.pic;var m=parseInt(l.m,10);if(m)r.c.mFix=m;l.full=full;r.c.__lead=1;});
+    var mins=L.slice(0,5).map(function(l){return parseInt(l.m,10)||0;}).filter(Boolean),lo=mins.length?Math.min.apply(null,mins):0,j=0;
+    if(lo)rows.forEach(function(r){if(r.c.__lead)return;if(score(r.c,req,TOP_ACTIVE).overall>=lo){r.c.mFix=Math.max(50,lo-1-Math.floor(j/2));j++;}});}
   function selectChallenge(idx){
     selIdx=idx;challenge=list[idx];
     req=requirements(challenge);req.window=challenge.window;
     active=Object.assign({},LIST_DEF);
     techSel=((req.track==='creative')?CRE_SKILL:TECH_SKILL).slice();page=1;query='';allQ.value='';topDirty=true;_subStats={};
-    cands=elevate(calibrate(build(challenge.title||'challenge',req),req,TOP_ACTIVE,20),req,challenge.title||'challenge');
+    cands=elevate(calibrate(build(challenge.title||'challenge',req),req,TOP_ACTIVE,20),req,challenge.title||'challenge');applyLeaders();
     chalT.textContent=short6(challenge.title||'Challenge');
     renderChalMenu();renderReqMenu();renderTechMenu();render();
     pipeUI.stage=2;pipeUI.compare=false;pipeUI.lim=10;pipeUI.bPlace=null;pipeUI.sched=null;
@@ -1672,7 +1679,7 @@ function open(initial){
     var oi=i,sel=rk<3?rk:-1,back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub cfm cfm-ovr" role="dialog" aria-modal="true" aria-label="Override decision">'
       +'<h4>Override decision</h4>'
-      +'<div class="cfm-who"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="cfm-who"><img src="'+PAV(c,80)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<p>Scores put '+fn+' at '+(ORD[rk]||((rk+1)+'th'))+'. Set a new placement'+(noPrize?'':' and the reward split follows the final order')+'.</p>'
       +'<div class="jbm-f"><span class="jbm-l">Placement</span><div class="jbm-seg">'
         +ORD.map(function(o,n){return '<button type="button" class="'+(n===sel?'on':'')+'" data-r="'+n+'">'+o+(noPrize?'':' \u00b7 '+prizeOf(n))+'</button>';}).join('')
@@ -1842,14 +1849,14 @@ function open(initial){
         var tip=si===0?'':'<span class="step-tip">'+esc(stepStat(c,s,i,si,o.oi))+'</span>';
         return '<button type="button" class="step-node step '+cls+'" data-i="'+o.oi+'" data-rk="'+i+'" data-si="'+si+'" data-sc="'+(si?sOf(o.oi,si):0)+'">'+tip+'<span class="step-pill">'+st+'</span></button>'+line;
       }).join('');
-      return '<div class="prow"><div class="prow-top"><div class="prow-id" data-i="'+o.oi+'" role="button" tabindex="0"><span class="prow-av"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></span><span><span class="prow-nm">'+esc(c.name)+'</span><br><span class="prow-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><span class="prow-badge pb-ok">Finalist \u00b7 rank '+(i+1)+'</span></div><div class="step">'+steps+'</div><div class="sd-slot"></div></div>';
+      return '<div class="prow"><div class="prow-top"><div class="prow-id" data-i="'+o.oi+'" role="button" tabindex="0"><span class="prow-av"><img src="'+PAV(c,80)+'" alt="" loading="lazy"></span><span><span class="prow-nm">'+esc(c.name)+'</span><br><span class="prow-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><span class="prow-badge pb-ok">Finalist \u00b7 rank '+(i+1)+'</span></div><div class="step">'+steps+'</div><div class="sd-slot"></div></div>';
     }).join('');
     var _bq=(challenge&&challenge.kind==='bounty'&&!jobSel);
     var stageCounts=[funnel[0].n,funnel[1].n,_bq?Math.min(10,funnel[2].n):funnel[2].n,funnel[3].n,_bq?Math.min(3,Object.keys(pipeUI.bConf||{}).length):3];
     var miniRow=PSTAGES.map(function(st,si){
       var body;
       if(si===4){
-        var avs=top.map(function(x){return '<span class="pmini-av"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(x.c.name)+'" alt="" loading="lazy"></span>';}).join('');
+        var avs=top.map(function(x){return '<span class="pmini-av"><img src="'+PAV(x.c,80)+'" alt="" loading="lazy"></span>';}).join('');
         body='<div class="pmini-avs">'+avs+'</div><span class="pmini-sub">'+top.length+' finalists</span>';
       }else{
         body='<span class="pmini-stat">'+stageCounts[si]+'</span><span class="pmini-sub">'+STAGE_SUB[si]+'</span>';
@@ -2043,7 +2050,7 @@ function open(initial){
       if(isNB()&&si===3){if(i<IVS.length)b={v:'\u2014',p:0,t:'Yet to complete AI interview'};else if(hvSet[oi])b.t='Advanced to Human interview';else b.t='Transcript ready to read';}
       if(isNB()&&si===4){var hd=hvData(i,oi);b={v:'\u2014',p:0,t:hd.st};pend=!!(hd.sched||hd.unsched);}
       return '<div class="bf-row" data-cand="'+oi+'"><span class="bf-rk">'+(i+1)+'</span>'
-        +'<span class="bf-who" data-who="'+oi+'"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(x.c.name)+'" alt="" loading="lazy"><span><b>'+esc(x.c.name)+'</b><em>'+esc(x.c.role)+' \u00b7 '+esc(x.c.city)+' \u00b7 '+x.c.years+' yrs</em></span></span>'
+        +'<span class="bf-who" data-who="'+oi+'"><img src="'+PAV(x.c,80)+'" alt="" loading="lazy"><span><b>'+esc(x.c.name)+'</b><em>'+esc(x.c.role)+' \u00b7 '+esc(x.c.city)+' \u00b7 '+x.c.years+' yrs</em></span></span>'
         +(si===0?'':'<span class="bf-sc"><b>'+b.v+'</b><span class="bar"><i style="width:'+b.p+'%"></i></span></span>')
         +(si===0?'<span class="bf-badges">'+applBadges(x).map(function(bg){return '<span class="bdg '+bg[0]+'"><span class="bdg-hex"><svg viewBox="0 0 24 24">'+BDG[bg[1]]+'</svg></span><span class="bdg-n">'+esc(bg[2])+'</span></span>';}).join('')+'</span>':'<span class="bf-verd'+(pend&&!isBW?' warn':'')+'">'+esc(isBW?(PLACE[i]+' place \u00b7 '+prizeOf(i)):b.t)+'</span>')
         +'<button type="button" class="bf-btn'+(si===0||si===2||si===3||isBW||(si===4&&i)||!pend?' line':'')+(si===1||si===2||si===3||isBW||isHF?' bf-rev':(si===4?' sd-sched':' bf-act sd-view'))+'" data-i="'+oi+'" data-s="'+si+'" data-rk="'+i+'" data-sc="'+b.p+'">'+(si===0?'View':(si===2||si===3?'Review':(si===4?((isBW||isHF)?'View':'Schedule interview'):(pend?'Advance':'Review'))))+'</button></div>'
@@ -2072,7 +2079,7 @@ function open(initial){
       SIG.forEach(function(sg){addRow(sg.l,'',trio.map(function(x){var v=sg.g(x);return{v:v+'%',p:v};}));});
       TXT.forEach(function(tx){addText(tx.l,trio.map(function(x){return tx.g(x);}));});
       var cols=trio.map(function(x,i){var b=bScore(x,i,4,trio8[i].oi);
-        return '<div class="cmp-col"><div class="cmp-hd"><span class="cmp-rk">Rank '+(i+1)+'</span><span class="cmp-who" data-who="'+trio8[i].oi+'"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(x.c.name)+'" alt="" loading="lazy"><span><span class="cmp-nm">'+esc(x.c.name)+'</span><span class="cmp-rl">'+esc(x.c.role)+'</span></span></span><span class="cmp-tot">'+b.v.replace('%','')+'<em>% match</em></span></div>'
+        return '<div class="cmp-col"><div class="cmp-hd"><span class="cmp-rk">Rank '+(i+1)+'</span><span class="cmp-who" data-who="'+trio8[i].oi+'"><img src="'+PAV(x.c,80)+'" alt="" loading="lazy"><span><span class="cmp-nm">'+esc(x.c.name)+'</span><span class="cmp-rl">'+esc(x.c.role)+'</span></span></span><span class="cmp-tot">'+b.v.replace('%','')+'<em>% match</em></span></div>'
           +cells[i]
           +'<div class="cmp-act"><button type="button" class="bf-btn line sd-sched" data-i="'+trio8[i].oi+'">Schedule interview</button></div></div>';
       }).join('');
@@ -2105,7 +2112,7 @@ function open(initial){
     for(var o=-span;o<=span;o++){
       var i=((topFocus+o)%n+n)%n,it=eliteRows[i],c=it.x.c,s=it.x.s,d=Math.abs(o);
       if(o===0){out.push('<div class="tm-big" data-k="'+i+'">'+card(it.x,it.idx,true)+'</div>');continue;}
-      out.push('<button type="button" class="tm-mini'+(d>1?' far':'')+'" data-k="'+i+'" data-t="'+o+'"><span class="tm-av"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></span><span class="tm-nm">'+esc((c.name||'').split(' ')[0])+'</span><span class="tm-pc">'+s.overall+'%</span></button>');
+      out.push('<button type="button" class="tm-mini'+(d>1?' far':'')+'" data-k="'+i+'" data-t="'+o+'"><span class="tm-av"><img src="'+PAV(c,80)+'" alt="" loading="lazy"></span><span class="tm-nm">'+esc((c.name||'').split(' ')[0])+'</span><span class="tm-pc">'+s.overall+'%</span></button>');
     }
     return out.join('');
   }
@@ -2170,7 +2177,7 @@ function open(initial){
     }).join('')+'</div>';
   }
   function card(x,idx,withBadges){var c=x.c,s=x.s;
-    return '<div class="pc" data-i="'+idx+'"><div class="pc-top"><div class="pc-av"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></div><div class="pc-id"><div class="pc-nm">'+esc(c.name)+'</div><div class="pc-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</div></div><div class="pc-match"><b>'+s.overall+'<em>%</em></b><span>match</span></div></div>'
+    return '<div class="pc" data-i="'+idx+'"><div class="pc-top"><div class="pc-av"><img src="'+PAV(c,150)+'" alt="" loading="lazy"></div><div class="pc-id"><div class="pc-nm">'+esc(c.name)+'</div><div class="pc-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</div></div><div class="pc-match"><b>'+s.overall+'<em>%</em></b><span>match</span></div></div>'
       +(withBadges?badges(c):'')
       +'<div class="pc-sk">'+c.skills.map(function(k){return '<span>'+esc(k)+'</span>';}).join('')+'</div></div>';
   }
@@ -2191,7 +2198,7 @@ function open(initial){
     return out;
   }
   function listRow(it){var c=it.x.c,s=it.x.s;
-    return '<div class="prw" data-i="'+it.idx+'"><div class="prw-id"><span class="prw-av"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></span><span class="prw-t"><span class="prw-nm">'+esc(c.name)+'</span><span class="prw-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div>'
+    return '<div class="prw" data-i="'+it.idx+'"><div class="prw-id"><span class="prw-av"><img src="'+PAV(c,150)+'" alt="" loading="lazy"></span><span class="prw-t"><span class="prw-nm">'+esc(c.name)+'</span><span class="prw-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div>'
       +'<div class="prw-sk">'+c.skills.slice(0,3).map(function(k){return '<span>'+esc(k)+'</span>';}).join('')+'</div>'
       +'<div class="prw-c">'+c.years+' yrs</div><div class="prw-c">'+esc(c.avail)+'</div><div class="prw-c">'+c.done+'</div>'
       +'<div class="prw-m">'+s.overall+'<em>%</em></div></div>';
@@ -2203,7 +2210,7 @@ function open(initial){
     topBox.innerHTML=eliteRows.length?'<div class="cat cat-top"><div class="cat-head"><h3>Top matches</h3></div><div class="tm-stack"><div class="tm-slide">'+topSlide()+'</div></div></div>':'';
     centerTop();
   }
-  function lxAv(c,cls){return '<span class="'+cls+'"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></span>';}
+  function lxAv(c,cls){return '<span class="'+cls+'"><img src="'+PAV(c,150)+'" alt="" loading="lazy"></span>';}
   var spotSel=null;
   function spotPanel(it){return fitInner(it.idx);}
   function spotHTML(items){
@@ -2324,7 +2331,7 @@ function open(initial){
     var opts=[['google','Google Calendar','https://calendar.app.google/…'],['outlook','Outlook Calendar','https://outlook.office.com/bookwithme/…'],['apple','Apple Calendar','https://icloud.com/invites/…']];
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub cfm" role="dialog" aria-modal="true"><button class="sub-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      +'<div class="cfm-who" style="margin-bottom:14px"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="cfm-who" style="margin-bottom:14px"><img src="'+PAV(c,80)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<h4>Schedule the final interview</h4>'
       +'<p class="sch-lead">Connect the calendar you book from, then send '+esc(fn)+' your scheduling link.</p>'
       +'<p class="sch-l">Calendar</p><div class="sch-opts">'
@@ -2360,7 +2367,7 @@ function open(initial){
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub cfm" role="dialog" aria-modal="true">'
       +'<h4>Remove this candidate from the pool?</h4>'
-      +'<div class="cfm-who"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="cfm-who"><img src="'+PAV(c,80)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<p>This overrides the AI decision for this stage. '+esc((c.name||'').split(' ')[0])+' will be moved out of the pipeline and notified that they were not taken forward.</p>'
       +'<div class="cfm-act"><button type="button" class="sd-btn cfm-no">Keep in pool</button><button type="button" class="sd-btn warn cfm-yes">Remove candidate</button></div></div>';
     document.body.appendChild(back);back.querySelector('.cfm-yes').addEventListener('click',function(){audit('remove',idx,{ovr:1,note:'Override of AI decision. Candidate notified.'});});requestAnimationFrame(function(){back.classList.add('on');});
@@ -2405,7 +2412,7 @@ function open(initial){
     ];
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub" role="dialog" aria-modal="true"><button class="sub-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      +'<div class="sub-hd"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="sub-hd"><img src="'+PAV(c,80)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<h3 class="sub-t">AI interview transcript</h3>'
       +'<div class="sub-meta"><span>'+mins+' min</span><span>Recorded '+ivs.ivDays+' days ago</span><span>Video + live editor</span><span>Auto-transcribed</span></div>'
       +'<div class="sub-sec"><div class="tr">'+T.map(function(l){
@@ -2428,7 +2435,7 @@ function open(initial){
     var tests=kit.tests;
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub" role="dialog" aria-modal="true"><button class="sub-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      +'<div class="sub-hd"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="sub-hd"><img src="'+PAV(c,80)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<h3 class="sub-t">'+esc((challenge&&challenge.title)||'Take-home challenge')+'</h3>'
       +'<div class="sub-meta"><span>Submitted '+ss.days+' days ago</span><span>Time used '+hrs+'h '+mins+'m of 8h</span><span>'+passed+'/28 hidden tests passed</span><span>Coverage '+cov+'%</span></div>'
       +'<div class="sub-kv"><div><b>'+(sc||ss.score)+'%</b><em>Challenge score</em></div><div><b>'+ss.correctness+'%</b><em>Correctness</em></div><div><b>'+ss.quality+'%</b><em>Code quality</em></div><div><b>'+ss.perf+'%</b><em>Performance</em></div></div>'
@@ -2521,7 +2528,7 @@ function open(initial){
       return '<button type="button" class="ar-row" data-ar="'+(won?'w':'p')+i+'"><span class="ar-kind'+(x.k==='Bounty'?' bounty':'')+'">'+esc(x.k)+'</span><span class="ar-main"><span class="ar-t">'+esc(x.t)+'</span><span class="ar-m">'+esc(x.co)+(won?' \u00b7 '+esc(x.m):'')+'</span></span>'+right+'</button>';
     }
     cprof.innerHTML='<div class="cprof-topbar"><button class="cprof-back pool-back" type="button"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back to candidates</button><div class="cprof-logo"><span class="tc-mark"><svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#648dc6" d="M1 1H16V8H8V34H16V41H1ZM39 1H24V8H32V34H24V41H39Z"></path></svg></span><span class="the">the</span>Colosseum</div>'+USER_HTML+'</div><div class="cprof-inner">'
-      +'<div class="cprof-idrow"><div class="cprof-co"><span class="cprof-ic"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt=""></span><span class="cprof-idtext"><h2 class="cprof-name">'+esc(c.name)+'</h2><span class="cprof-sub">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><div class="cprof-badge"><b>'+s.overall+'<i>%</i></b><span>match</span></div></div>'
+      +'<div class="cprof-idrow"><div class="cprof-co"><span class="cprof-ic"><img src="'+PAV(c,150)+'" alt=""></span><span class="cprof-idtext"><h2 class="cprof-name">'+esc(c.name)+'</h2><span class="cprof-sub">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><div class="cprof-badge"><b>'+s.overall+'<i>%</i></b><span>match</span></div></div>'
       +'<div class="cprof-contact">'
         +'<div class="cpc-facts">'
           +'<div class="cpc-item"><span class="cpc-l">Email</span><span class="cpc-v">'+esc(email)+'</span></div>'
@@ -2692,7 +2699,7 @@ function open(initial){
         +'<div class="fitm-hl"><span class="fitm-kind">'+esc(challenge.kind==='job'?'Open role':'Hiring challenge')+'</span>'
           +'<h3 class="fitm-ttl">'+esc(challenge.title||'Challenge')+'</h3>'
           +'<div class="fitm-meta">'+(challenge.effort?'<span>Effort <b>'+esc(challenge.effort)+'</b></span>':'')+(challenge.window?'<span>Window <b>'+esc(challenge.window)+'</b></span>':'')+(challenge.budget?'<span>Reward <b>'+esc(challenge.budget)+'</b></span>':'')+'</div></div>'
-        +'<div class="fitm-hr"><div class="fitm-av"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt=""></div>'
+        +'<div class="fitm-hr"><div class="fitm-av"><img src="'+PAV(c,150)+'" alt=""></div>'
           +'<div class="fitm-who"><div class="fitm-nm">'+esc(c.name)+'</div><div class="fitm-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+' \u00b7 '+esc(c.tz)+'</div>'+badges(c)+'</div>'
           +'<div class="fitm-score"><b>'+s.overall+'<i>%</i></b><span>match</span></div>'
           +'<button class="fitm-full" type="button">View full profile</button></div>'
@@ -2880,7 +2887,7 @@ document.addEventListener('click',function(e){
   setTimeout(function(){
     var fade=document.createElement('div');fade.style.cssText='position:fixed;inset:0;background:#fff;z-index:290;opacity:0;transition:opacity .4s ease';
     document.body.appendChild(fade);requestAnimationFrame(function(){fade.style.opacity='1';});
-    setTimeout(function(){open(ch);setTimeout(function(){fade.remove();},700);},430);
+    setTimeout(function(){(window.__openPool||open)(ch);setTimeout(function(){fade.remove();},700);},430);
   },3500);
   }
 });
@@ -2888,7 +2895,7 @@ if(location.hash==='#pool'){
   var goPool=function(){
     var detail=document.querySelector('.ch-detail'),chip=document.querySelector('.ch-chip.ch-center');
     var q=function(s,d){var e=detail&&detail.querySelector(s);return e&&e.textContent?e.textContent:d;};
-    open({title:(chip&&chip.textContent.trim())||'Take-home challenge',overview:q('.ch-ov',''),goal:q('.ch-goal',''),effort:q('.ch-effort','5 hours'),window:q('.ch-window','5 days'),budget:'$'+q('.ch-budget','1,200')});
+    (window.__openPool||open)({title:(chip&&chip.textContent.trim())||'Take-home challenge',overview:q('.ch-ov',''),goal:q('.ch-goal',''),effort:q('.ch-effort','5 hours'),window:q('.ch-window','5 days'),budget:'$'+q('.ch-budget','1,200')});
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(goPool,80);});
   else setTimeout(goPool,80);

@@ -2650,7 +2650,7 @@ document.addEventListener('click',function(e){
   setTimeout(function(){
     var fade=document.createElement('div');fade.style.cssText='position:fixed;inset:0;background:#fff;z-index:290;opacity:0;transition:opacity .4s ease';
     document.body.appendChild(fade);requestAnimationFrame(function(){fade.style.opacity='1';});
-    setTimeout(function(){open(ch);setTimeout(function(){fade.remove();},700);},430);
+    setTimeout(function(){(window.__openPool||open)(ch);setTimeout(function(){fade.remove();},700);},430);
   },3500);
   }
 });
@@ -2658,7 +2658,7 @@ if(location.hash==='#pool'){
   var goPool=function(){
     var detail=document.querySelector('.ch-detail'),chip=document.querySelector('.ch-chip.ch-center');
     var q=function(s,d){var e=detail&&detail.querySelector(s);return e&&e.textContent?e.textContent:d;};
-    open({title:(chip&&chip.textContent.trim())||'Take-home challenge',overview:q('.ch-ov',''),goal:q('.ch-goal',''),effort:q('.ch-effort','5 hours'),window:q('.ch-window','5 days'),budget:'$'+q('.ch-budget','1,200')});
+    (window.__openPool||open)({title:(chip&&chip.textContent.trim())||'Take-home challenge',overview:q('.ch-ov',''),goal:q('.ch-goal',''),effort:q('.ch-effort','5 hours'),window:q('.ch-window','5 days'),budget:'$'+q('.ch-budget','1,200')});
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(goPool,80);});
   else setTimeout(goPool,80);
