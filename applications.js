@@ -366,7 +366,7 @@
       +(function(){var ch=function(l,v){return '<div class="arm-chip"><span>'+l+'</span><b>'+v+'</b></div>';};
         if(a.k==='Bounty')return '<div class="arm-chips">'+ch('Timeline',esc(b.win))+ch('Reward',esc(String(b.reward).replace(/^Bounty\s*·\s*/,'')))+'</div>';
         var WL=[['3 years','Remote','United States','us'],['5 years','Hybrid','Germany','de'],['4 years','Remote','United Kingdom','gb'],['6 years','On-site','Netherlands','nl'],['4 years','Hybrid','Denmark','dk']],w=WL[ai%WL.length];
-        return '<div class="arm-chips">'+ch('Experience',w[0])+ch('Work',w[1])+ch('Location','<img src="https://flagcdn.com/w40/'+w[3]+'.png" alt="" style="width:16px;height:11px;border-radius:2px;object-fit:cover;vertical-align:-1px;margin-right:6px">'+w[2])+'</div>';})()
+        return '<div class="arm-chips">'+ch('Experience',w[0])+ch('Work',w[1])+ch('Location','<img src="assets/ext/flags/'+w[3]+'.png" alt="" style="width:16px;height:11px;border-radius:2px;object-fit:cover;vertical-align:-1px;margin-right:6px">'+w[2])+'</div>';})()
       +'<div class="arm-card">'
         +'<div class="arm-sec"><h4>Overview</h4><p>'+esc(b.br)+'</p></div>'
         +'<div class="arm-sec"><h4>Goal</h4><p>'+esc(b.goal)+'</p></div>'

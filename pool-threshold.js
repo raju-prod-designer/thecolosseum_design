@@ -1235,7 +1235,7 @@ function calibrate(cands,req,active,target){
 }
 
 /* Lift a handful of the strongest matches into the 90s, varied per challenge. */
-function PAV(c,s){return c.pic||('https://i.pravatar.cc/'+s+'?u='+encodeURIComponent(c.name));}
+function PAV(c,s){return c.pic||(''+__colAv(encodeURIComponent(c.name)));}
 function elevate(cands,req,title){
   var seed=0,t=String(title||'');for(var i=0;i<t.length;i++)seed=(seed*31+t.charCodeAt(i))>>>0;
   function r(){seed=(seed*1103515245+12345)>>>0;return (seed>>>16)/65536;}
@@ -2321,9 +2321,9 @@ function open(initial){
     };
   }
   var CAL={
-    google:'https://www.google.com/s2/favicons?domain=calendar.google.com&sz=64',
-    outlook:'https://www.google.com/s2/favicons?domain=outlook.office.com&sz=64',
-    apple:'https://www.google.com/s2/favicons?domain=icloud.com&sz=64'
+    google:'assets/ext/favicons/google-calendar.png',
+    outlook:'assets/ext/favicons/outlook.png',
+    apple:'assets/ext/favicons/icloud.png'
   };
   var CALFB='<svg viewBox="0 0 24 24" fill="none" stroke="#6c6f68" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   function scheduleModal(idx){
@@ -2749,7 +2749,7 @@ function open(initial){
 
 window.__openPool=open;
 var JOB_C=[['af','Afghanistan'],['ar','Argentina'],['au','Australia'],['at','Austria'],['bd','Bangladesh'],['be','Belgium'],['br','Brazil'],['bg','Bulgaria'],['ca','Canada'],['cl','Chile'],['cn','China'],['co','Colombia'],['hr','Croatia'],['cz','Czechia'],['dk','Denmark'],['eg','Egypt'],['ee','Estonia'],['fi','Finland'],['fr','France'],['de','Germany'],['gh','Ghana'],['gr','Greece'],['hk','Hong Kong'],['hu','Hungary'],['is','Iceland'],['in','India'],['id','Indonesia'],['ie','Ireland'],['il','Israel'],['it','Italy'],['jp','Japan'],['jo','Jordan'],['ke','Kenya'],['lv','Latvia'],['lt','Lithuania'],['my','Malaysia'],['mx','Mexico'],['ma','Morocco'],['nl','Netherlands'],['nz','New Zealand'],['ng','Nigeria'],['no','Norway'],['pk','Pakistan'],['pe','Peru'],['ph','Philippines'],['pl','Poland'],['pt','Portugal'],['qa','Qatar'],['ro','Romania'],['sa','Saudi Arabia'],['rs','Serbia'],['sg','Singapore'],['sk','Slovakia'],['si','Slovenia'],['za','South Africa'],['kr','South Korea'],['es','Spain'],['lk','Sri Lanka'],['se','Sweden'],['ch','Switzerland'],['tw','Taiwan'],['th','Thailand'],['tr','Turkey'],['ua','Ukraine'],['ae','United Arab Emirates'],['gb','United Kingdom'],['us','United States'],['uy','Uruguay'],['vn','Vietnam']];
-function jbFlag(iso){return 'https://flagcdn.com/w40/'+iso+'.png';}
+function jbFlag(iso){return 'assets/ext/flags/'+iso+'.png';}
 var PIPE_DEF={
   bounty:['Shortlist','Challenge','Finalist'],
   hiring:['Shortlist','Challenge','AI interview','Human interview'],

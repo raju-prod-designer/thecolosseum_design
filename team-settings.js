@@ -24,7 +24,7 @@ var ui={open:null,confirm:null,inv:false,invPerms:ROLES[2][1].slice()};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function roleOf(p){for(var i=0;i<ROLES.length;i++){var r=ROLES[i][1];if(r.length===p.length&&r.every(function(k){return p.indexOf(k)>=0;}))return ROLES[i][0];}return 'Custom';}
 function find(id){for(var i=0;i<team.length;i++)if(team[i].id===id)return team[i];}
-function av(m){return m.invited?'<span class="tm-av ini">'+esc(m.email.charAt(0).toUpperCase())+'</span>':'<img class="tm-av" src="https://i.pravatar.cc/80?u='+encodeURIComponent(m.email)+'" alt="" />';}
+function av(m){return m.invited?'<span class="tm-av ini">'+esc(m.email.charAt(0).toUpperCase())+'</span>':'<img class="tm-av" src="'+__colAv(encodeURIComponent(m.email))+'" alt="" />';}
 var CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 var X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 14h10l1-14"></path></svg>';
 function roleDD(cur,lbl){return '<div class="tm-dd"><button type="button" class="tm-dd-btn" data-act="dd" aria-haspopup="listbox" aria-label="'+esc(lbl)+'"><span>'+esc(cur)+'</span>'+CHEV+'</button><div class="tm-dd-menu" role="listbox">'+ROLES.map(function(x){return '<button type="button" class="tm-dd-opt'+(x[0]===cur?' sel':'')+'" data-act="pick" data-v="'+x[0]+'" role="option"><i></i><span>'+x[0]+'</span><em>'+x[1].length+'/'+ALL.length+'</em></button>';}).join('')+(cur==='Custom'?'<div class="tm-dd-note">Custom permissions. Pick a role to reset.</div>':'')+'</div></div>';}

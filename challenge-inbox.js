@@ -75,7 +75,7 @@ function counts(i){var s=pstage(i),n=24+(i*23)%61,f=[n,Math.round(n*.58),Math.ro
 function rows(i,s){
   var L=[].slice.call(detail.querySelectorAll('.ch-cand-list .cand')).map(function(c){var im=c.querySelector('img'),nm=c.querySelector('.cand-name'),mt=c.querySelector('.cand-match');return{name:nm?nm.textContent.trim():'',pic:im?im.src:'',m:mt?+mt.textContent.replace(/[^0-9]/g,''):80,sk:[].slice.call(c.querySelectorAll('.cand-chip')).map(function(z){return z.textContent.trim();}).join(' \u00b7 ')};});
   var base=L.length?L[L.length-1].m:84;
-  for(var x=0;L.length<6;x++){var nm=NAMES[(i*3+x)%NAMES.length];L.push({name:nm,pic:'https://i.pravatar.cc/80?u='+encodeURIComponent(nm+'-'+i),m:Math.max(60,base-3*(x+1)),sk:EXS[(i+x)%EXS.length]});}
+  for(var x=0;L.length<6;x++){var nm=NAMES[(i*3+x)%NAMES.length];L.push({name:nm,pic:''+__colAv(encodeURIComponent(nm+'-'+i)),m:Math.max(60,base-3*(x+1)),sk:EXS[(i+x)%EXS.length]});}
   return L.map(function(r,k){r.s=Math.max(0,s-Math.floor(k/2));return r;});
 }
 function openPool(){if(!window.__openPool)return;var cl=(window.__challengeList&&window.__challengeList())||[];window.__openPool(cl[nav.cur()]||cl[0]||{title:'Challenge',window:'5 days',effort:'5 hours',budget:'$1,200'});}

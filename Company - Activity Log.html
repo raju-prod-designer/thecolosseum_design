@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" class="app-shell">
 <head>
+<script src="assets/ext/avatars.js"></script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>theColosseum — Activity log</title>
@@ -251,7 +252,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.que
 dropdown('ddAct','act',[['','All actions'],['move','Stage moves'],['remove','Removals'],['decision','Decisions & placements'],['interview','Interviews'],['export','Data exports']]);
 var JOBS=[CH[3]];
 dropdown('ddCh','ch',[['','All challenges & jobs'],['','Challenges','h']].concat(CH.filter(function(c){return JOBS.indexOf(c)<0;}).map(function(c){return [c,c];}),[['','Jobs','h']],JOBS.map(function(c){return [c,c];})));
-function av(m,cls){return m.id==='sys'?'<span class="av sys '+(cls||'')+'">'+MARK+'</span>':'<img class="av '+(cls||'')+'" src="https://i.pravatar.cc/80?u='+encodeURIComponent(m.email)+'" alt="" />';}
+function av(m,cls){return m.id==='sys'?'<span class="av sys '+(cls||'')+'">'+MARK+'</span>':'<img class="av '+(cls||'')+'" src="'+__colAv(encodeURIComponent(m.email))+'" alt="" />';}
 function renderMem(){
   var el=document.getElementById('ddMem'),cur=A.members.filter(function(m){return m.id===st.mem;})[0];
   el.innerHTML='<button type="button" class="dd-btn" aria-haspopup="listbox">'+(cur?av(cur,'sm'):'')+'<span class="t">'+esc(cur?cur.name:'All members')+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></button><div class="dd-menu" role="listbox">'

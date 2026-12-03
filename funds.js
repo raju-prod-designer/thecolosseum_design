@@ -3,7 +3,7 @@
 var $=function(id){return document.getElementById(id);};
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function money(n){return '$'+n.toLocaleString('en-US');}
-function av(n){return 'https://i.pravatar.cc/120?u=colosseum-'+n.toLowerCase().replace(/[^a-z]+/g,'-');}
+function av(n){return ''+__colAv('colosseum-'+n.toLowerCase().replace(/[^a-z]+/g,'-'));}
 
 var NEED=[
   {t:'Anomaly scoring harness',s:'Bounty · AI Engineer · draft, not published',a:2000,k:'Bounty reward',v:'Cannot open to candidates until funded'},

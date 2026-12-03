@@ -115,7 +115,7 @@ var NAMES=['Marcus Chen','Priya Nair','Lena Fischer','Yusuf Demir','Hana Sato','
 var SEQ=['live','judging','live','hired','live','judging'];
 (function(){var k=0;nav.info().forEach(function(it){if(it.published&&!it.__stage){it.__stage=SEQ[k%SEQ.length];k++;}});})();
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
-function av(n,s){return 'https://i.pravatar.cc/'+(s||80)+'?u='+encodeURIComponent(n);}
+function av(n,s){return ''+__colAv(encodeURIComponent(n));}
 function title(i){var c=nav.chips()[i];return c?c.textContent.trim():'';}
 function money(it){if(it.kind==='job'&&it.job&&it.job.comp){var f=function(v){var n=parseInt(String(v).replace(/[^0-9]/g,''),10);return n?'$'+Math.round(n/1000)+'k':'';};var a=f(it.job.comp.from),b=f(it.job.comp.to);return a&&b?a+'\u2013'+b:(a||b);}
   if(it.split){var t=0;it.split.forEach(function(v){t+=parseInt(String(v||'').replace(/[^0-9]/g,''),10)||0;});if(t)return '$'+t.toLocaleString('en-US');}

@@ -1549,7 +1549,7 @@ function open(initial){
     var oi=i,sel=rk<3?rk:-1,back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub cfm cfm-ovr" role="dialog" aria-modal="true" aria-label="Override decision">'
       +'<h4>Override decision</h4>'
-      +'<div class="cfm-who"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="cfm-who"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<p>Scores put '+fn+' at '+(ORD[rk]||((rk+1)+'th'))+'. Set a new placement'+(noPrize?'':' and the reward split follows the final order')+'.</p>'
       +'<div class="jbm-f"><span class="jbm-l">Placement</span><div class="jbm-seg">'
         +ORD.map(function(o,n){return '<button type="button" class="'+(n===sel?'on':'')+'" data-r="'+n+'">'+o+(noPrize?'':' \u00b7 '+prizeOf(n))+'</button>';}).join('')
@@ -1718,14 +1718,14 @@ function open(initial){
         var tip=si===0?'':'<span class="step-tip">'+esc(stepStat(c,s,i,si,o.oi))+'</span>';
         return '<button type="button" class="step-node step '+cls+'" data-i="'+o.oi+'" data-rk="'+i+'" data-si="'+si+'" data-sc="'+(si?sOf(o.oi,si):0)+'">'+tip+'<span class="step-pill">'+st+'</span></button>'+line;
       }).join('');
-      return '<div class="prow"><div class="prow-top"><div class="prow-id" data-i="'+o.oi+'" role="button" tabindex="0"><span class="prow-av"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></span><span><span class="prow-nm">'+esc(c.name)+'</span><br><span class="prow-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><span class="prow-badge pb-ok">Finalist \u00b7 rank '+(i+1)+'</span></div><div class="step">'+steps+'</div><div class="sd-slot"></div></div>';
+      return '<div class="prow"><div class="prow-top"><div class="prow-id" data-i="'+o.oi+'" role="button" tabindex="0"><span class="prow-av"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt="" loading="lazy"></span><span><span class="prow-nm">'+esc(c.name)+'</span><br><span class="prow-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><span class="prow-badge pb-ok">Finalist \u00b7 rank '+(i+1)+'</span></div><div class="step">'+steps+'</div><div class="sd-slot"></div></div>';
     }).join('');
     var _bq=(challenge&&challenge.kind==='bounty'&&!jobSel);
     var stageCounts=[funnel[0].n,funnel[1].n,_bq?Math.min(10,funnel[2].n):funnel[2].n,funnel[3].n,_bq?Math.min(3,Object.keys(pipeUI.bConf||{}).length):3];
     var miniRow=PSTAGES.map(function(st,si){
       var body;
       if(si===4){
-        var avs=top.map(function(x){return '<span class="pmini-av"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(x.c.name)+'" alt="" loading="lazy"></span>';}).join('');
+        var avs=top.map(function(x){return '<span class="pmini-av"><img src="'+__colAv(encodeURIComponent(x.c.name))+'" alt="" loading="lazy"></span>';}).join('');
         body='<div class="pmini-avs">'+avs+'</div><span class="pmini-sub">'+top.length+' finalists</span>';
       }else{
         body='<span class="pmini-stat">'+stageCounts[si]+'</span><span class="pmini-sub">'+STAGE_SUB[si]+'</span>';
@@ -1884,7 +1884,7 @@ function open(initial){
       if(isNB()&&si===3){if(i<IVS.length)b={v:'\u2014',p:0,t:'Yet to complete AI interview'};else if(hvSet[oi])b.t='Advanced to Human interview';else b.t='Transcript ready to read';}
       if(isNB()&&si===4){var hd=hvData(i,oi);b={v:'\u2014',p:0,t:hd.st};pend=!!(hd.sched||hd.unsched);}
       return '<div class="bf-row" data-cand="'+oi+'"><span class="bf-rk">'+(i+1)+'</span>'
-        +'<span class="bf-who" data-who="'+oi+'"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(x.c.name)+'" alt="" loading="lazy"><span><b>'+esc(x.c.name)+'</b><em>'+esc(x.c.role)+' \u00b7 '+esc(x.c.city)+' \u00b7 '+x.c.years+' yrs</em></span></span>'
+        +'<span class="bf-who" data-who="'+oi+'"><img src="'+__colAv(encodeURIComponent(x.c.name))+'" alt="" loading="lazy"><span><b>'+esc(x.c.name)+'</b><em>'+esc(x.c.role)+' \u00b7 '+esc(x.c.city)+' \u00b7 '+x.c.years+' yrs</em></span></span>'
         +(si===0?'':'<span class="bf-sc"><b>'+b.v+'</b><span class="bar"><i style="width:'+b.p+'%"></i></span></span>')
         +(si===0?'<span class="bf-badges">'+applBadges(x).map(function(bg){return '<span class="bdg '+bg[0]+'"><span class="bdg-hex"><svg viewBox="0 0 24 24">'+BDG[bg[1]]+'</svg></span><span class="bdg-n">'+esc(bg[2])+'</span></span>';}).join('')+'</span>':'<span class="bf-verd'+(pend&&!isBW?' warn':'')+'">'+esc(isBW?(PLACE[i]+' place \u00b7 '+prizeOf(i)):b.t)+'</span>')
         +'<button type="button" class="bf-btn'+(si===0||si===2||si===3||isBW||(si===4&&i)||!pend?' line':'')+(si===1||si===2||si===3||isBW||isHF?' bf-rev':(si===4?' sd-sched':' bf-act sd-view'))+'" data-i="'+oi+'" data-s="'+si+'" data-rk="'+i+'" data-sc="'+b.p+'">'+(si===0?'View':(si===2||si===3?'Review':(si===4?((isBW||isHF)?'View':'Schedule interview'):(pend?'Advance':'Review'))))+'</button></div>'
@@ -1913,7 +1913,7 @@ function open(initial){
       SIG.forEach(function(sg){addRow(sg.l,'',trio.map(function(x){var v=sg.g(x);return{v:v+'%',p:v};}));});
       TXT.forEach(function(tx){addText(tx.l,trio.map(function(x){return tx.g(x);}));});
       var cols=trio.map(function(x,i){var b=bScore(x,i,4,trio8[i].oi);
-        return '<div class="cmp-col"><div class="cmp-hd"><span class="cmp-rk">Rank '+(i+1)+'</span><span class="cmp-who" data-who="'+trio8[i].oi+'"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(x.c.name)+'" alt="" loading="lazy"><span><span class="cmp-nm">'+esc(x.c.name)+'</span><span class="cmp-rl">'+esc(x.c.role)+'</span></span></span><span class="cmp-tot">'+b.v.replace('%','')+'<em>% match</em></span></div>'
+        return '<div class="cmp-col"><div class="cmp-hd"><span class="cmp-rk">Rank '+(i+1)+'</span><span class="cmp-who" data-who="'+trio8[i].oi+'"><img src="'+__colAv(encodeURIComponent(x.c.name))+'" alt="" loading="lazy"><span><span class="cmp-nm">'+esc(x.c.name)+'</span><span class="cmp-rl">'+esc(x.c.role)+'</span></span></span><span class="cmp-tot">'+b.v.replace('%','')+'<em>% match</em></span></div>'
           +cells[i]
           +'<div class="cmp-act"><button type="button" class="bf-btn line sd-sched" data-i="'+trio8[i].oi+'">Schedule interview</button></div></div>';
       }).join('');
@@ -1945,7 +1945,7 @@ function open(initial){
     for(var o=-span;o<=span;o++){
       var i=((topFocus+o)%n+n)%n,it=eliteRows[i],c=it.x.c,s=it.x.s,d=Math.abs(o);
       if(o===0){out.push('<div class="tm-big" data-k="'+i+'">'+card(it.x,it.idx,true)+'</div>');continue;}
-      out.push('<button type="button" class="tm-mini'+(d>1?' far':'')+'" data-k="'+i+'" data-t="'+o+'"><span class="tm-av"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></span><span class="tm-nm">'+esc((c.name||'').split(' ')[0])+'</span><span class="tm-pc">'+s.overall+'%</span></button>');
+      out.push('<button type="button" class="tm-mini'+(d>1?' far':'')+'" data-k="'+i+'" data-t="'+o+'"><span class="tm-av"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt="" loading="lazy"></span><span class="tm-nm">'+esc((c.name||'').split(' ')[0])+'</span><span class="tm-pc">'+s.overall+'%</span></button>');
     }
     return out.join('');
   }
@@ -2010,7 +2010,7 @@ function open(initial){
     }).join('')+'</div>';
   }
   function card(x,idx,withBadges){var c=x.c,s=x.s;
-    return '<div class="pc" data-i="'+idx+'"><div class="pc-top"><div class="pc-av"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt="" loading="lazy"></div><div class="pc-id"><div class="pc-nm">'+esc(c.name)+'</div><div class="pc-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</div></div><div class="pc-match"><b>'+s.overall+'<em>%</em></b><span>match</span></div></div>'
+    return '<div class="pc" data-i="'+idx+'"><div class="pc-top"><div class="pc-av"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt="" loading="lazy"></div><div class="pc-id"><div class="pc-nm">'+esc(c.name)+'</div><div class="pc-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</div></div><div class="pc-match"><b>'+s.overall+'<em>%</em></b><span>match</span></div></div>'
       +(withBadges?badges(c):'')
       +'<div class="pc-sk">'+c.skills.map(function(k){return '<span>'+esc(k)+'</span>';}).join('')+'</div></div>';
   }
@@ -2085,9 +2085,9 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
     };
   }
   var CAL={
-    google:'https://www.google.com/s2/favicons?domain=calendar.google.com&sz=64',
-    outlook:'https://www.google.com/s2/favicons?domain=outlook.office.com&sz=64',
-    apple:'https://www.google.com/s2/favicons?domain=icloud.com&sz=64'
+    google:'assets/ext/favicons/google-calendar.png',
+    outlook:'assets/ext/favicons/outlook.png',
+    apple:'assets/ext/favicons/icloud.png'
   };
   var CALFB='<svg viewBox="0 0 24 24" fill="none" stroke="#6c6f68" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
   function scheduleModal(idx){
@@ -2095,7 +2095,7 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
     var opts=[['google','Google Calendar','https://calendar.app.google/…'],['outlook','Outlook Calendar','https://outlook.office.com/bookwithme/…'],['apple','Apple Calendar','https://icloud.com/invites/…']];
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub cfm" role="dialog" aria-modal="true"><button class="sub-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      +'<div class="cfm-who" style="margin-bottom:14px"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="cfm-who" style="margin-bottom:14px"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<h4>Schedule the final interview</h4>'
       +'<p class="sch-lead">Connect the calendar you book from, then send '+esc(fn)+' your scheduling link.</p>'
       +'<p class="sch-l">Calendar</p><div class="sch-opts">'
@@ -2131,7 +2131,7 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub cfm" role="dialog" aria-modal="true">'
       +'<h4>Remove this candidate from the pool?</h4>'
-      +'<div class="cfm-who"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="cfm-who"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<p>This overrides the AI decision for this stage. '+esc((c.name||'').split(' ')[0])+' will be moved out of the pipeline and notified that they were not taken forward.</p>'
       +'<div class="cfm-act"><button type="button" class="sd-btn cfm-no">Keep in pool</button><button type="button" class="sd-btn warn cfm-yes">Remove candidate</button></div></div>';
     document.body.appendChild(back);back.querySelector('.cfm-yes').addEventListener('click',function(){audit('remove',idx,{ovr:1,note:'Override of AI decision. Candidate notified.'});});requestAnimationFrame(function(){back.classList.add('on');});
@@ -2176,7 +2176,7 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
     ];
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub" role="dialog" aria-modal="true"><button class="sub-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      +'<div class="sub-hd"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="sub-hd"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<h3 class="sub-t">AI interview transcript</h3>'
       +'<div class="sub-meta"><span>'+mins+' min</span><span>Recorded '+ivs.ivDays+' days ago</span><span>Video + live editor</span><span>Auto-transcribed</span></div>'
       +'<div class="sub-sec"><div class="tr">'+T.map(function(l){
@@ -2199,7 +2199,7 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
     var tests=kit.tests;
     var back=document.createElement('div');back.className='sub-back';
     back.innerHTML='<div class="sub" role="dialog" aria-modal="true"><button class="sub-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-      +'<div class="sub-hd"><img src="https://i.pravatar.cc/80?u='+encodeURIComponent(c.name)+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
+      +'<div class="sub-hd"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt=""><span><b>'+esc(c.name)+'</b><em>'+esc(c.role)+' \u00b7 '+esc(c.city)+'</em></span></div>'
       +'<h3 class="sub-t">'+esc((challenge&&challenge.title)||'Take-home challenge')+'</h3>'
       +'<div class="sub-meta"><span>Submitted '+ss.days+' days ago</span><span>Time used '+hrs+'h '+mins+'m of 8h</span><span>'+passed+'/28 hidden tests passed</span><span>Coverage '+cov+'%</span></div>'
       +'<div class="sub-kv"><div><b>'+(sc||ss.score)+'%</b><em>Challenge score</em></div><div><b>'+ss.correctness+'%</b><em>Correctness</em></div><div><b>'+ss.quality+'%</b><em>Code quality</em></div><div><b>'+ss.perf+'%</b><em>Performance</em></div></div>'
@@ -2292,7 +2292,7 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
       return '<button type="button" class="ar-row" data-ar="'+(won?'w':'p')+i+'"><span class="ar-kind'+(x.k==='Bounty'?' bounty':'')+'">'+esc(x.k)+'</span><span class="ar-main"><span class="ar-t">'+esc(x.t)+'</span><span class="ar-m">'+esc(x.co)+(won?' \u00b7 '+esc(x.m):'')+'</span></span>'+right+'</button>';
     }
     cprof.innerHTML='<div class="cprof-topbar"><button class="cprof-back pool-back" type="button"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Back to candidates</button><div class="cprof-logo"><span class="tc-mark"><svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#648dc6" d="M1 1H16V8H8V34H16V41H1ZM39 1H24V8H32V34H24V41H39Z"></path></svg></span><span class="the">the</span>Colosseum</div>'+USER_HTML+'</div><div class="cprof-inner">'
-      +'<div class="cprof-idrow"><div class="cprof-co"><span class="cprof-ic"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt=""></span><span class="cprof-idtext"><h2 class="cprof-name">'+esc(c.name)+'</h2><span class="cprof-sub">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><div class="cprof-badge"><b>'+s.overall+'<i>%</i></b><span>match</span></div></div>'
+      +'<div class="cprof-idrow"><div class="cprof-co"><span class="cprof-ic"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt=""></span><span class="cprof-idtext"><h2 class="cprof-name">'+esc(c.name)+'</h2><span class="cprof-sub">'+esc(c.role)+' \u00b7 '+esc(c.city)+'</span></span></div><div class="cprof-badge"><b>'+s.overall+'<i>%</i></b><span>match</span></div></div>'
       +'<div class="cprof-contact">'
         +'<div class="cpc-facts">'
           +'<div class="cpc-item"><span class="cpc-l">Email</span><span class="cpc-v">'+esc(email)+'</span></div>'
@@ -2465,7 +2465,7 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
         +'<div class="fitm-hl"><span class="fitm-kind">'+esc(challenge.kind==='job'?'Open role':'Hiring challenge')+'</span>'
           +'<h3 class="fitm-ttl">'+esc(challenge.title||'Challenge')+'</h3>'
           +'<div class="fitm-meta">'+(challenge.effort?'<span>Effort <b>'+esc(challenge.effort)+'</b></span>':'')+(challenge.window?'<span>Window <b>'+esc(challenge.window)+'</b></span>':'')+(challenge.budget?'<span>Reward <b>'+esc(challenge.budget)+'</b></span>':'')+'</div></div>'
-        +'<div class="fitm-hr"><div class="fitm-av"><img src="https://i.pravatar.cc/150?u='+encodeURIComponent(c.name)+'" alt=""></div>'
+        +'<div class="fitm-hr"><div class="fitm-av"><img src="'+__colAv(encodeURIComponent(c.name))+'" alt=""></div>'
           +'<div class="fitm-who"><div class="fitm-nm">'+esc(c.name)+'</div><div class="fitm-role">'+esc(c.role)+' \u00b7 '+esc(c.city)+' \u00b7 '+esc(c.tz)+'</div>'+badges(c)+'</div>'
           +'<div class="fitm-score"><b>'+s.overall+'<i>%</i></b><span>match</span></div>'
           +'<button class="fitm-full" type="button">View full profile</button></div>'
@@ -2512,7 +2512,7 @@ var ranked=currentRows.map(function(x,idx){return{x:x,idx:idx};}).sort(function(
 
 window.__openPool=open;
 var JOB_C=[['af','Afghanistan'],['ar','Argentina'],['au','Australia'],['at','Austria'],['bd','Bangladesh'],['be','Belgium'],['br','Brazil'],['bg','Bulgaria'],['ca','Canada'],['cl','Chile'],['cn','China'],['co','Colombia'],['hr','Croatia'],['cz','Czechia'],['dk','Denmark'],['eg','Egypt'],['ee','Estonia'],['fi','Finland'],['fr','France'],['de','Germany'],['gh','Ghana'],['gr','Greece'],['hk','Hong Kong'],['hu','Hungary'],['is','Iceland'],['in','India'],['id','Indonesia'],['ie','Ireland'],['il','Israel'],['it','Italy'],['jp','Japan'],['jo','Jordan'],['ke','Kenya'],['lv','Latvia'],['lt','Lithuania'],['my','Malaysia'],['mx','Mexico'],['ma','Morocco'],['nl','Netherlands'],['nz','New Zealand'],['ng','Nigeria'],['no','Norway'],['pk','Pakistan'],['pe','Peru'],['ph','Philippines'],['pl','Poland'],['pt','Portugal'],['qa','Qatar'],['ro','Romania'],['sa','Saudi Arabia'],['rs','Serbia'],['sg','Singapore'],['sk','Slovakia'],['si','Slovenia'],['za','South Africa'],['kr','South Korea'],['es','Spain'],['lk','Sri Lanka'],['se','Sweden'],['ch','Switzerland'],['tw','Taiwan'],['th','Thailand'],['tr','Turkey'],['ua','Ukraine'],['ae','United Arab Emirates'],['gb','United Kingdom'],['us','United States'],['uy','Uruguay'],['vn','Vietnam']];
-function jbFlag(iso){return 'https://flagcdn.com/w40/'+iso+'.png';}
+function jbFlag(iso){return 'assets/ext/flags/'+iso+'.png';}
 var PIPE_DEF={
   bounty:['Shortlist','Challenge','Finalist'],
   hiring:['Shortlist','Challenge','AI interview','Human interview'],

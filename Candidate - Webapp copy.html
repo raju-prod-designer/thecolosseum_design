@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" class="app-shell">
-<head><style id="tc-fouc">html{visibility:hidden}</style><script>setTimeout(function(){var e=document.getElementById("tc-fouc");e&&e.remove();},1500);</script>
+<head>
+<script src="assets/ext/avatars.js"></script><style id="tc-fouc">html{visibility:hidden}</style><script>setTimeout(function(){var e=document.getElementById("tc-fouc");e&&e.remove();},1500);</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>candidate-webapp</title>
@@ -726,7 +727,7 @@ html:has(.cop.show){overflow:hidden}
       cat.querySelector('h3').textContent=data.title;
       var track=cat.querySelector('.browse-track');
       track.innerHTML=data.items.map(function(it,i){
-        var chips=(it.s||[]).map(function(slug){return '<span class="stack-ic" title="'+slug+'"><img src="https://cdn.simpleicons.org/'+slug+'" alt="'+slug+'" loading="lazy" onerror="this.parentNode.remove()" /></span>';}).join('');
+        var chips=(it.s||[]).map(function(slug){return '<span class="stack-ic" title="'+slug+'"><img src="assets/ext/icons/'+slug+'.svg" alt="'+slug+'" loading="lazy" onerror="this.parentNode.remove()" /></span>';}).join('');
         var logo=Math.floor(Math.random()*5)+1;
         if(jobs){
           var jtier=TIERPAT[ci*8+i]||'bronze',jtm=TIERS[jtier];
@@ -753,7 +754,7 @@ html:has(.cop.show){overflow:hidden}
     var key=f.getAttribute('data-filter'),cfg=FILTERS[key],menu=f.querySelector('.filter-menu'),btn=f.querySelector('.filter-btn'),lbl=btn.querySelector('.lbl');
     var opts=cfg.opts.map(function(o){
       var slug=Array.isArray(o)?o[0]:null,text=Array.isArray(o)?o[1]:o;
-      var ico=slug?'<img class="fico" src="https://cdn.simpleicons.org/'+slug+'" alt="" loading="lazy" onerror="this.remove()" />':'';
+      var ico=slug?'<img class="fico" src="assets/ext/icons/'+slug+'.svg" alt="" loading="lazy" onerror="this.remove()" />':'';
       return '<div class="filter-opt sel"><span class="fchk"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>'+ico+'<span>'+text+'</span></div>';
     }).join('');
     menu.innerHTML='<div class="filter-toggle-all">Deselect all</div>'+opts;
@@ -978,7 +979,7 @@ html:has(.cop.show){overflow:hidden}
   var tlScroll=browse.querySelector('.tl-scroll'),tlCat=browse.querySelector('.tl-cat'),tlCount=browse.querySelector('.tl-count'),tlEl=browse.querySelector('.tl');
   var curJobs=false,curKind='all',curTier='all',curLayout='tl',lastTitle='';
   var WORKLOC=[{mode:'Remote',country:'United States',iso:'us',exp:'3 years'},{mode:'Hybrid',country:'Germany',iso:'de',exp:'5 years'},{mode:'Remote',country:'United Kingdom',iso:'gb',exp:'4 years'},{mode:'On-site',country:'Netherlands',iso:'nl',exp:'2 years'},{mode:'Remote',country:'Canada',iso:'ca',exp:'6 years'}];
-  function locHtml(ci){var w=WORKLOC[ci%WORKLOC.length];return '<img class="loc-flag" src="https://flagcdn.com/w40/'+w.iso+'.png" alt="" />'+w.country;}
+  function locHtml(ci){var w=WORKLOC[ci%WORKLOC.length];return '<img class="loc-flag" src="assets/ext/flags/'+w.iso+'.png" alt="" />'+w.country;}
   function tlChips(ci,jobs,kind){if(!jobs&&kind==='hiring'){var w=WORKLOC[ci%WORKLOC.length],d0=CHDETAIL[ci]||CHDETAIL[0];return [['Experience',w.exp],['Work',w.mode],['Location',locHtml(ci)]];}if(jobs){var wj=WORKLOC[ci%WORKLOC.length];return [['Experience',wj.exp],['Work',wj.mode],['Location',locHtml(ci)]];}var d=CHDETAIL[ci]||CHDETAIL[0];return [['Timeline',d.window]];}
   function renderTimeline(dataset,jobs,append){
     if(!tlScroll)return;var html='';
@@ -987,7 +988,7 @@ html:has(.cop.show){overflow:hidden}
         var tier=TIERPAT[ci*8+idx]||'bronze',tm=TIERS[tier];
         if(curTier!=='all'&&tier!==curTier)return;
         var logo=((ci*8+idx)%5)+1;
-        var chipsIc=(it.s||[]).map(function(slug){return '<span class="stack-ic" title="'+slug+'"><img src="https://cdn.simpleicons.org/'+slug+'" alt="'+slug+'" loading="lazy" onerror="this.parentNode.remove()" /></span>';}).join('');
+        var chipsIc=(it.s||[]).map(function(slug){return '<span class="stack-ic" title="'+slug+'"><img src="assets/ext/icons/'+slug+'.svg" alt="'+slug+'" loading="lazy" onerror="this.parentNode.remove()" /></span>';}).join('');
         var kd=kindOf(ci,idx);
         if(!jobs&&(curKind==='bounty'||curKind==='hiring')&&kd.k!==curKind)return;
         var topRight,rewardChip='';

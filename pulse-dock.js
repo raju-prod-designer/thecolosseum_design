@@ -9,10 +9,10 @@ var A={
   arena:{n:'Arena',s:'theColosseum',av:'<span class="pl-av arena"><svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#648dc6" d="M1 1H16V8H8V34H16V41H1ZM39 1H24V8H32V34H24V41H39Z"></path></svg></span>',v:1},
   nimbus:{n:'Nimbus Labs',s:'Patron',fol:2481,av:'<span class="pl-av co"><img src="assets/lg-1.png" alt="" /></span>',v:1},
   you:{n:'Your progress',s:'Only visible to you',av:'<span class="pl-av"><img src="assets/candidate-profile.png" alt="" /></span>'},
-  ananya:{n:'Ananya R.',s:'Gold tier',av:'<span class="pl-av"><img src="https://i.pravatar.cc/160?u=colosseum-eng-1" alt="" /></span>'},
-  karthik:{n:'Karthik M.',s:'Platinum tier',av:'<span class="pl-av"><img src="https://i.pravatar.cc/160?u=colosseum-eng-2" alt="" /></span>'},
-  rohit:{n:'Rohit S.',s:'Gold tier',av:'<span class="pl-av"><img src="https://i.pravatar.cc/160?u=colosseum-eng-3" alt="" /></span>'},
-  priya:{n:'Priya K.',s:'Platinum tier',av:'<span class="pl-av"><img src="https://i.pravatar.cc/160?u=colosseum-eng-4" alt="" /></span>'}
+  ananya:{n:'Ananya R.',s:'Gold tier',av:'<span class="pl-av"><img src="assets/ext/avatars/img-47.jpg" alt="" /></span>'},
+  karthik:{n:'Karthik M.',s:'Platinum tier',av:'<span class="pl-av"><img src="assets/ext/avatars/img-69.jpg" alt="" /></span>'},
+  rohit:{n:'Rohit S.',s:'Gold tier',av:'<span class="pl-av"><img src="assets/ext/avatars/img-3.jpg" alt="" /></span>'},
+  priya:{n:'Priya K.',s:'Platinum tier',av:'<span class="pl-av"><img src="assets/ext/avatars/img-34.jpg" alt="" /></span>'}
 };
 var CH='ch',LB='Candidate - Leaderboard.html';
 var P=[
@@ -54,7 +54,7 @@ function plFolHtml(a,base){var on=!!FOLLOWING[a];return '<span class="l1">Follow
 window.plFollow=plFollow;window.plFollowFill=function(btn,a,base){btn.setAttribute('data-a',a);btn.setAttribute('data-n',base);btn.classList.toggle('on',!!FOLLOWING[a]);btn.innerHTML=plFolHtml(a,base);};
 function fmt(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':String(n);}
 function digits(str,old){old=old||'';var pad=str.length-old.length;return str.split('').map(function(c,i){var o=old[i-pad];var ch=!!old&&o!==c;return '<span class="pl-d'+(ch?' ch':'')+'"'+(ch?' style="--dl:'+(str.length-1-i)*0+'s"':'')+'><b>'+c+'</b>'+(ch&&o!=null?'<b class="o">'+o+'</b>':'')+'</span>';}).join('');}
-function faces(ids){return '<div class="st">'+ids.map(function(i){return '<img src="https://i.pravatar.cc/160?u=colosseum-eng-'+i+'" alt="" />';}).join('')+'</div>';}
+function faces(ids){return '<div class="st">'+ids.map(function(i){return '<img src="'+__colAv('colosseum-eng-'+i)+'" alt="" />';}).join('')+'</div>';}
 function emb(e){
   switch(e.k){
   case 'open':return '<div class="pl-chips"><span class="pl-chip"><b>$15,000</b> prize pool</span><span class="pl-chip">Escrow funded</span><span class="pl-chip">6 days left</span></div><div class="pl-match">Match<span class="pl-bar"><i style="--w:82%"></i></span><b>82%</b></div>';

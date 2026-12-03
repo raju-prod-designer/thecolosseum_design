@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en" class="app-shell">
-<head><style id="tc-fouc">html{visibility:hidden}</style><script>setTimeout(function(){var e=document.getElementById("tc-fouc");e&&e.remove();},1500);</script>
+<head>
+<script src="assets/ext/avatars.js"></script><style id="tc-fouc">html{visibility:hidden}</style><script>setTimeout(function(){var e=document.getElementById("tc-fouc");e&&e.remove();},1500);</script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>theColosseum — Leaderboard</title>
@@ -437,7 +438,7 @@ a:hover{color:var(--blue)}
   var goProfile=document.querySelector('[data-go="profile"]');
   if(goProfile)goProfile.addEventListener('click',function(){location.href='Candidate - Profile.html';});
 
-  function av(n){return 'https://i.pravatar.cc/160?u=colosseum-'+n.toLowerCase().replace(/[^a-z]+/g,'-');}
+  function av(n){return ''+__colAv('colosseum-'+n.toLowerCase().replace(/[^a-z]+/g,'-'));}
   var NAMES=['Yusuf Rahman','Dieter Brandt','Priya Nair','Nikita Babych','Eduardo Rocha','Mei Chen','Tarek Saleh','Anya Volkova','Samuel Okoye','Laura Bianchi','Hiro Tanaka','Fatima Zahra','Marcus Vela','Ravi Menon','Chloe Dubois','Omar Haddad'];
   var ROLES=['Backend','Data / ML','Frontend','Infra','Backend','Frontend','Data / ML','Infra'];
   var REGIONS=['UAE','Europe','India','Europe','Americas','Americas','UAE','Europe','Africa','Europe','APAC','UAE','Europe','India','Europe','UAE'];
