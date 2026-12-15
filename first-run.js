@@ -289,14 +289,15 @@ wrap.addEventListener('submit',function(e){var f=e.target.closest('[data-act="as
 
 /* URL override for previews on phones: #new-user, #new-user-2 … #new-user-done */
 var hm=location.hash.match(/^#new-user(?:-(\d|done))?$/);
-var defStep=SIDE==='company'?'2':'1';
+var defStep='1';
 if(window.TCTweaks)TCTweaks.register({id:'firstrun',title:'Dashboard state',controls:[
- {key:'state',label:'Account',def:'active',options:[['active','Active account'],['new','New user (first run)']]},
+ {key:'state',label:'Account',def:'new',options:[['active','Active account'],['new','New user (first run)']]},
  {key:'step',label:'New-user progress',def:defStep,options:[['1','Step 1'],['2','Step 2'],['3','Step 3'],['4','Step 4'],['done','All steps done']]}
 ],apply:function(){if(hm)force();preview=null;sync();}});
 function force(){root.setAttribute('data-tw-firstrun-state','new');root.setAttribute('data-tw-firstrun-step',hm[1]||defStep);}
 if(hm){force();document.addEventListener('click',function(e){if(hm&&e.target.closest&&e.target.closest('.tw-panel')){hm=null;try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}},true);}
-if(!root.getAttribute('data-tw-firstrun-state'))root.setAttribute('data-tw-firstrun-state','active');
+if(!root.getAttribute('data-tw-firstrun-state'))root.setAttribute('data-tw-firstrun-state','new');
+(function(){var F='tc-firstrun-def-new1';try{if(!localStorage.getItem(F)){localStorage.setItem(F,'1');if(window.TCTweaks&&TCTweaks.set){TCTweaks.set('firstrun','state','new');TCTweaks.set('firstrun','step','1');}else{root.setAttribute('data-tw-firstrun-state','new');root.setAttribute('data-tw-firstrun-step','1');}}}catch(e){}})();
 if(!root.getAttribute('data-tw-firstrun-step'))root.setAttribute('data-tw-firstrun-step',defStep);
 sync();
 })();

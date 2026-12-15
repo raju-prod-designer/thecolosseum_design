@@ -25,6 +25,8 @@ WHAT CHANGED
                                    company tagline hidden in profile popup
 - Company - Challenges ........... tier step (Bronze/Gold/Platinum) when publishing;
                                    closed bounty shows its finalists and correct prize split
+- Candidate & Company Dashboard .. open as a New user at Step 1 by default (desktop + phone);
+                                   switch to Active account in Tweaks
 - Company - Dashboard ............ phone briefing buttons centred
 - Sign up ........................ creative roles and skills for candidates
 - Email templates ................ text centred in all emails
