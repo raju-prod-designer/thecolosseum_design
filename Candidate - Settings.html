@@ -82,6 +82,52 @@ a:hover{color:var(--blue)}
 .st-pay.connected .st-empty{display:none}
 .st-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:stSpin .7s linear infinite}
 @keyframes stSpin{to{transform:rotate(360deg)}}
+/* notifications, 2FA, sign out */
+.st-nhd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.st-nhd .st-h{margin:0 0 4px}
+.st-nhd .st-p{margin:0}
+.st-nr{display:flex;align-items:center;gap:10px;flex:none;margin-top:2px}
+.st-ncount{font-size:11.5px;font-weight:700;color:var(--t-mute);background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.st-chev{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff;transition:border-color .15s,transform .25s}
+.st-chev svg{width:15px;height:15px;fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st-nhd:hover .st-chev{border-color:var(--ink2)}
+.st-nhd:focus-visible{outline:none}.st-nhd:focus-visible .st-chev{box-shadow:0 0 0 3px rgba(103,141,198,.25);border-color:var(--blue)}
+.st-notif.open .st-chev{transform:rotate(180deg)}
+.st-nbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.st-nbody>div{overflow:hidden;min-height:0}
+.st-notif.open .st-nbody{grid-template-rows:1fr}
+.st-ngrp{font-size:13.5px;font-weight:700;color:var(--ink2);margin:22px 0 10px}
+.st-ngrp:first-child{margin-top:22px}
+.st-nrow{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;transition:border-color .15s}
+.st-nrow+.st-nrow{margin-top:8px}
+.st-nrow:hover{border-color:#d4d1ca}
+.st-nrow.lock{cursor:default}.st-nrow.lock:hover{border-color:var(--line)}
+.st-nt b{display:block;font-size:13.5px;font-weight:700;color:var(--ink2);margin:0 0 2px}
+.st-nt span{display:block;font-size:12.5px;line-height:1.45;color:var(--t-mute)}
+.st-nrt{display:flex;align-items:center;gap:10px;flex:none}
+.st-always{font-size:12px;font-weight:700;color:var(--t-mute);white-space:nowrap}
+.st-sw{position:relative;width:36px;height:21px;flex:none;appearance:none;-webkit-appearance:none;margin:0;border-radius:999px;background:#d9d6cf;cursor:pointer;transition:background .18s}
+.st-sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .18s}
+.st-sw:checked{background:var(--ink2)}
+.st-sw:checked::after{transform:translateX(15px)}
+.st-sw:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(103,141,198,.3)}
+.st-sw:disabled{background:#8d8c88;cursor:default}
+.st-nsaved{font-size:12.5px;font-weight:600;color:#2f6d4a;margin:16px 0 0;min-height:18px;opacity:0;transition:opacity .2s}
+.st-nsaved.on{opacity:1}
+.st-2fa-set{display:none;margin-top:4px;border:1px solid var(--line);border-radius:16px;padding:18px;gap:18px;grid-template-columns:132px minmax(0,1fr);align-items:start}
+.st-2fa.setup .st-2fa-set{display:grid}
+.st-2fa.setup .st-2fa-off{display:none}
+.st-qr{width:132px;height:132px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px;box-sizing:border-box}
+.st-qr svg{width:100%;height:100%;display:block}
+.st-steps{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--t-body)}
+.st-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--field);border-radius:8px;padding:2px 8px;letter-spacing:.06em}
+.st-code{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.st-code .st-in{width:150px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.st-2fa-on{display:none}
+.st-2fa.on .st-2fa-on{display:block}
+.st-2fa.on .st-2fa-off{display:none}
+.st-so-msg{margin-top:14px}.st-so-msg:empty{display:none}#tfaMsg:empty{display:none}
+@media (max-width:640px){.st-2fa-set{grid-template-columns:minmax(0,1fr)}.st-ncount{display:none}.st-nrow{align-items:flex-start}.st-nrt{margin-top:2px}.st-always{display:none}}
 @media (max-width:640px){.st-row2,.st-grid{grid-template-columns:minmax(0,1fr)}.st-sec{padding:22px 20px}}
 </style>
 <style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><style id="pw-forgot-css">.st-acts #pwForgot{font-size:13px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 20px;text-decoration:none;transition:border-color .15s}.st-acts #pwForgot:hover{border-color:var(--ink2);color:var(--ink2)}@media (max-width:640px){.st-acts:has(#pwForgot),.st-acts:has(#payConnect){flex-direction:column;align-items:stretch;gap:10px}.st-acts:has(#pwForgot)>button,.st-acts:has(#payConnect)>button{width:100%;height:48px;padding:0 20px;font-size:14px;justify-content:center}}</style>
@@ -104,7 +150,7 @@ a:hover{color:var(--blue)}
 
   <div class="page">
     <h1 class="st-title">Settings</h1>
-    <p class="st-sub">Manage your password and where your rewards are paid out.</p>
+    <p class="st-sub">Manage your password, payouts, emails and sign-in security.</p>
     <section class="st-sec">
       <h2 class="st-h">Password</h2>
       <p class="st-p">Signed in as marcus.vela@gmail.com</p>
@@ -135,6 +181,38 @@ a:hover{color:var(--blue)}
         </div>
         <div class="st-acts"><button class="st-btn ghost" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Open Stripe dashboard</button><button class="st-btn danger" type="button" id="payDisc">Disconnect</button></div>
       </div>
+    </section>
+    <section class="st-sec st-notif" id="notifSec">
+      <button class="st-nhd" type="button" id="notifTog" aria-expanded="false" aria-controls="notifBody">
+        <span><h2 class="st-h">Email notifications</h2><p class="st-p">Choose which emails we send you. You’ll still see every update under the bell.</p></span>
+        <span class="st-nr"><span class="st-ncount" id="notifCount"></span><span class="st-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span>
+      </button>
+      <div class="st-nbody" id="notifBody"><div id="notifList"></div></div>
+    </section>
+    <section class="st-sec st-2fa" id="tfaSec">
+      <div class="st-hrow"><h2 class="st-h">Two-step verification</h2><span class="st-badge" id="tfaBadge"><i></i><span>Off</span></span></div>
+      <div class="st-2fa-off">
+        <p class="st-p">Off. Add a code from an authenticator app to your sign-in for extra security.</p>
+        <div class="st-acts"><button class="st-btn" type="button" id="tfaStart">Turn on</button></div>
+      </div>
+      <div class="st-2fa-set">
+        <div class="st-qr" id="tfaQr" aria-label="QR code for your authenticator app"></div>
+        <div>
+          <ol class="st-steps"><li>Scan the code with Google Authenticator, 1Password or a similar app.</li><li>Can’t scan? Enter this key: <span class="st-key">JBSW Y3DP EHPK 3PXP</span></li><li>Type the 6-digit code the app shows.</li></ol>
+          <div class="st-code"><input class="st-in" id="tfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" /><button class="st-btn" type="button" id="tfaVerify">Verify</button><button class="st-link" type="button" id="tfaCancel">Cancel</button></div>
+          <p class="st-msg" id="tfaMsg" style="margin-top:10px"></p>
+        </div>
+      </div>
+      <div class="st-2fa-on">
+        <p class="st-p">On. You’ll enter a code from your authenticator app each time you sign in on a new device.</p>
+        <div class="st-acts"><button class="st-btn danger" type="button" id="tfaOff">Turn off</button></div>
+      </div>
+    </section>
+    <section class="st-sec">
+      <h2 class="st-h">Sign out</h2>
+      <p class="st-p">Sign out of this browser, or of every device where you’re signed in.</p>
+      <div class="st-acts"><button class="st-btn" type="button" id="soOne">Log out</button><button class="st-btn ghost" type="button" id="soAll">Sign out of all devices</button></div>
+      <p class="st-msg ok st-so-msg" id="soMsg"></p>
     </section>
   </div>
 </div>
@@ -171,7 +249,51 @@ a:hover{color:var(--blue)}
 <script src="notifications.js?v=6"></script><script src="help-menu.js"></script>
 <script src="chat.js?v=2"></script>
 <script src="candidate-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
+<script>
+(function(){
+  var GROUPS=[
+    ['Payments',[['rel','Reward released','When a reward you won is released to you.'],['sch','Reward scheduled','When you place and your reward has a release date.'],['rem','Release reminder','Before a reward releases automatically, while you can still dispute it.'],['acc','Payout account changed','When the bank account your rewards are paid to changes. Always sent, for your security.',1]]],
+    ['Challenges',[['ext','Deadline extended','When a challenge you entered gets more time.'],['nfw','Entry not taken forward','When an entry of yours does not go to the next stage.'],['res','Results published','When a challenge you entered announces its results.'],['nwin','Closed without a winner','When a challenge you entered closes without a winner.'],['nhire','Closed without a hire','When a hiring challenge you entered closes without a hire.']]],
+    ['Interviews',[['air','AI interview reminder','A reminder to finish an AI interview you were invited to.'],['inv','Interview invitation','When a company invites you to an interview.'],['isch','Interview scheduled','When an interview is booked.'],['ican','Interview cancelled','When an interview is cancelled.'],['irem','Interview reminder','Before an interview starts.']]],
+    ['Messages',[['msg','Unread messages','When a message waits for you.']]],
+    ['Jobs & applications',[['jm','New job matches','When a job that fits your skills is posted.'],['av','Application viewed','When a company opens your application.'],['as','Application update','When you are shortlisted or an application does not go forward.'],['jc','Saved job closing soon','Two days before a job you saved stops taking applications.']]],
+    ['Leaderboard',[['rank','Leaderboard rank change','When you move up or down the leaderboard.']]]
+  ];
+  var KEY='tc-cand-notif',st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var list=document.getElementById('notifList'),h='';
+  GROUPS.forEach(function(g){h+='<div class="st-ngrp">'+g[0]+'</div>';g[1].forEach(function(r){var lock=r[3],on=lock||st[r[0]]!==false,id='nt-'+r[0];
+    h+='<label class="st-nrow'+(lock?' lock':'')+'" for="'+id+'"><span class="st-nt"><b>'+r[1]+'</b><span>'+r[2]+'</span></span><span class="st-nrt">'+(lock?'<span class="st-always">Always on</span>':'')+'<input class="st-sw" type="checkbox" role="switch" id="'+id+'" data-k="'+r[0]+'"'+(on?' checked':'')+(lock?' disabled':'')+' aria-label="'+r[1]+'" /></span></label>';});});
+  list.innerHTML=h+'<p class="st-nsaved" id="notifSaved">Saved.</p>';
+  var cnt=document.getElementById('notifCount'),saved=document.getElementById('notifSaved'),t;
+  function count(){var all=list.querySelectorAll('.st-sw'),on=list.querySelectorAll('.st-sw:checked');cnt.textContent=on.length+' of '+all.length+' on';}
+  count();
+  list.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(!k)return;st[k]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(x){}count();saved.classList.add('on');clearTimeout(t);t=setTimeout(function(){saved.classList.remove('on')},1800);});
+  var sec=document.getElementById('notifSec'),tog=document.getElementById('notifTog');
+  tog.addEventListener('click',function(){var o=sec.classList.toggle('open');tog.setAttribute('aria-expanded',o);});
+
+  /* two-step */
+  var TK='tc-cand-2fa',ts=document.getElementById('tfaSec'),tb=document.getElementById('tfaBadge'),code=document.getElementById('tfaCode'),tm=document.getElementById('tfaMsg');
+  function tr(on){ts.classList.remove('setup');ts.classList.toggle('on',on);tb.classList.toggle('on',on);tb.querySelector('span').textContent=on?'On':'Off';}
+  tr(localStorage.getItem(TK)==='1');
+  (function(){var n=25,c=4,s='';var seed=7;function r(){seed=(seed*9301+49297)%233280;return seed/233280;}
+    function fin(x,y){return '<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#1c1d1c"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#1c1d1c"/>';}
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()<.48)s+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#1c1d1c"/>';}
+    document.getElementById('tfaQr').innerHTML='<svg viewBox="0 0 25 25" shape-rendering="crispEdges">'+s+fin(0,0)+fin(18,0)+fin(0,18)+'</svg>';})();
+  document.getElementById('tfaStart').onclick=function(){ts.classList.add('setup');tm.textContent='';code.value='';setTimeout(function(){code.focus()},50);};
+  document.getElementById('tfaCancel').onclick=function(){tr(false);};
+  code.addEventListener('input',function(){code.value=code.value.replace(/\D/g,'').slice(0,6);code.classList.remove('bad');tm.textContent='';});
+  document.getElementById('tfaVerify').onclick=function(){if(code.value.length!==6){code.classList.add('bad');tm.className='st-msg err';tm.textContent='Enter the 6-digit code from your app.';return;}localStorage.setItem(TK,'1');tr(true);};
+  code.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('tfaVerify').click();});
+  document.getElementById('tfaOff').onclick=function(){if(confirm('Turn off two-step verification? Your sign-in will only need your password.')){localStorage.setItem(TK,'0');tr(false);}};
+
+  /* sign out */
+  var sm=document.getElementById('soMsg');
+  document.getElementById('soOne').onclick=function(){this.disabled=true;this.innerHTML='<span class="st-spin"></span>Logging out…';setTimeout(function(){location.href='Sign up.html';},900);};
+  document.getElementById('soAll').onclick=function(){if(!confirm('Sign out of every device, including this one?'))return;var b=this;b.disabled=true;sm.textContent='Signed out of 3 devices. Taking you to sign in…';setTimeout(function(){location.href='Sign up.html';},1600);};
+})();
+</script>
 <script>/*__goSettings*/document.querySelectorAll('[data-go="settings"]').forEach(function(el){el.addEventListener('click',function(){location.href='Candidate - Settings.html';});});</script>
 <script src="review-tweaks.js?v=4"></script><script src="header-nav-tweaks.js?v=4"></script>
+<script src="pw-eye.js?v=3"></script>
 </body>
 </html>

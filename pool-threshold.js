@@ -1403,7 +1403,8 @@ function open(initial){
     cands=elevate(calibrate(build(challenge.title||'challenge',req),req,TOP_ACTIVE,20),req,challenge.title||'challenge');applyLeaders();
     chalT.textContent=short6(challenge.title||'Challenge');
     renderChalMenu();renderReqMenu();renderTechMenu();render();
-    pipeUI.stage=2;pipeUI.compare=false;pipeUI.lim=10;pipeUI.bPlace=null;pipeUI.sched=null;
+    pipeUI.stage=2;pipeUI.compare=false;pipeUI.lim=10;pipeUI.bPlace=null;pipeUI.sched=null;pipeUI.bConf={};
+    if(challenge.kind==='bounty'&&challenge.closed&&challenge.finals){pipeUI.bConf={0:1,1:1,2:1};pipeUI.bPlace={0:0,1:1,2:2};pipeUI.stage=4;}
     if(viewPipe&&!viewPipe.hidden)renderPipe();
   }
   function renderChalMenu(){var jobs=['Senior Backend Engineer','Platform Engineer','Full-Stack Engineer (Growth)'];var kindLbl={bounty:'Bounty',hiring:'Hiring',job:'Job'};var h='<div class="cha-sec">Challenges</div>'+list.map(function(c,i){if(c.kind==='job')return '';var chips='<span class="cha-chip'+(c.published?' pub':'')+'">'+(c.published?'Published':'Draft')+'</span>'+(c.kind&&kindLbl[c.kind]?'<span class="cha-chip kind">'+kindLbl[c.kind]+'</span>':'');return '<div class="cha-opt'+(i===selIdx?' sel':'')+'" data-i="'+i+'"><span class="dot"></span><span class="cha-txt">'+esc(c.title||'Challenge')+'<span class="cha-chips">'+chips+'</span></span></div>';}).join('');h+='<div class="cha-div"></div><div class="cha-sec">Jobs</div>'+jobs.map(function(j){return '<div class="cha-opt" data-job="1"><span class="dot"></span><span>'+esc(j)+'</span></div>';}).join('');chalMenu.innerHTML=h;}
@@ -1705,8 +1706,9 @@ function open(initial){
       var b=viewPipe.querySelector('.bf-rev[data-i="'+oi+'"]');if(b)b.click();
     };
   }
-  function prizePool(){var m=String((challenge&&(challenge.prize||challenge.reward))||'').replace(/[^0-9]/g,'');return m?+m:5000;}
-  function prizeOf(i){var pool=prizePool(),sh=[.5,.3,.2][i]||0;return '$'+Math.round(pool*sh).toLocaleString('en-US');}
+  function splitOf(){var sp=challenge&&challenge.split;return (sp&&sp.length)?sp.map(function(v){return +String(v).replace(/[^0-9]/g,'')||0;}):null;}
+  function prizePool(){var sp=splitOf();if(sp)return sp.reduce(function(a,b){return a+b;},0);var m=String((challenge&&(challenge.prize||challenge.reward))||'').replace(/[^0-9]/g,'');return m?+m:5000;}
+  function prizeOf(i){var sp=splitOf();if(sp&&sp[i]!=null)return '$'+sp[i].toLocaleString('en-US');var pool=prizePool(),sh=[.5,.3,.2][i]||0;return '$'+Math.round(pool*sh).toLocaleString('en-US');}
   function rateBtn(oi){var r=pipeUI.rated&&pipeUI.rated[oi];return r?'<span class="wd-rated"><svg viewBox="0 0 24 24"><polygon points="12 3 14.9 9.2 21.6 10.1 16.8 14.8 18 21.5 12 18.2 6 21.5 7.2 14.8 2.4 10.1 9.1 9.2"/></svg>'+r+'.0 rating posted</span>':'<button type="button" class="bf-btn line wd-rate" data-i="'+oi+'">Rate candidate</button>';}
   function winDetail(rk,oi){
     var src=currentRows.length?currentRows:matched();
@@ -1917,7 +1919,7 @@ function open(initial){
           (stageCounts[0]-stageCounts[1])+' applicants were cut here, each with the failed bar logged. <b>'+stageCounts[1]+' cleared every requirement.</b>',
           '<b>'+PEND[2]+' submissions are scored</b> and waiting on your call. Two sit in the top decile of everyone who has taken this challenge.',
           '<b>'+PEND[3]+' candidates need an interview slot</b> from you. The rest have transcripts and scores ready to read.',
-          ((challenge&&challenge.kind==='bounty'&&!jobSel)?(challenge.closed?'<b>The submission deadline has passed.</b> Select your finalists from the Challenge stage.':'You can select finalists once the submission deadline has passed.'):'Ranked by fit to the priorities you set. Every score below is traceable to the stage that produced it.')
+          ((challenge&&challenge.kind==='bounty'&&!jobSel)?(challenge.closed?(Object.keys(pipeUI.bConf||{}).length?'<b>'+Object.keys(pipeUI.bConf).length+' finalists confirmed.</b> Scoring proposed the top '+Object.keys(pipeUI.bConf).length+' after the deadline and you confirmed them. Compare them, then award places.':'<b>The submission deadline has passed.</b> Scoring has proposed your top 3. Confirm them as finalists from the Challenge stage.'):'You can select finalists once the submission deadline has passed.'):'Ranked by fit to the priorities you set. Every score below is traceable to the stage that produced it.')
         ][i],
         cta:[null,'Review screen decisions','Review '+PEND[2]+' submissions','Review summary','Compare finalists'][i],
         stats:[

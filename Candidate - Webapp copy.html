@@ -368,7 +368,7 @@ html:has(.browse.layout-tl:not(.pulse)),html:has(.browse.layout-tl:not(.pulse)) 
 .gsm-x{width:32px;height:32px;border:0;border-radius:50%;background:none;color:#8a8a85;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
 .gsm-x:hover{background:var(--field);color:var(--ink2)}
 @media (max-width:720px){.gsm{width:100%;flex-wrap:wrap;align-items:flex-start;padding:14px 14px 14px 16px;gap:12px}.gsm-ic{display:none}.gsm-tx{flex:1 1 calc(100% - 44px);max-width:none}.gsm-act{order:3;flex:1 1 100%}.gsm-in{flex:1;width:auto;max-width:none}.gsm-x{order:2;margin:-6px -4px 0 0}}
-</style><link rel="stylesheet" href="app-shell.css" /><link rel="stylesheet" href="pulse-dock.css?v=10" />
+</style><link rel="stylesheet" href="app-shell.css" /><link rel="stylesheet" href="pulse-dock.css?v=13" />
 <style id="chm-css">
 .bf-row{display:contents}.browse-filters2 .bf-div{display:none!important}.bf-tog{display:none}
 .browse-filters2 .ctype{order:1}.browse-filters2 .tier{order:2}.browse-filters2 [data-filter=companies]{order:3}.browse-filters2 [data-filter=stack]{order:4}.browse-filters2 .bsearch{order:5}.browse-filters2 .bf-div{order:6}.browse-filters2 .bsort{order:7}
@@ -501,7 +501,8 @@ html .pd-col::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .cop-row-t{font-size:14px!important}
 html:has(.cop.show){overflow:hidden}
 }</style>
-<style id="cd-mobile-center">@media (max-width:640px){html .cd .cd-co{flex:1 1 100%;width:100%;margin:0!important;padding:4px 0!important;box-sizing:border-box}html .cd .cd-co:hover{background:none}html .cd .cd-co .co-fol{margin-left:auto!important;flex:none}html .cd .cd-topright{justify-content:center!important;margin:0!important}html .cd .cd-stack{justify-content:center!important}html .cd .cd-title{text-align:center}html .cd .ch-meta-chips{justify-content:center!important}}</style>
+<style id="cd-mobile-center">@media (max-width:640px){html .cd .cd-co{flex:1 1 100%;width:100%;margin:0!important;padding:4px 0!important;box-sizing:border-box}html .cd .cd-co:hover{background:none}html .cd .cd-co .co-fol{margin-left:auto!important;flex:none}html .cd .cd-topright{justify-content:center!important;margin:0!important}html .cd .cd-stack{justify-content:center!important}html .cd .cd-title{text-align:center}html .cd .ch-meta-chips{justify-content:center!important}}.ch-left{color:var(--t-mute);font-weight:500}.tl-chip .val .ch-left{margin-left:-7px;white-space:pre}.ch-left.soon{color:#b3412e;font-weight:600}
+</style>
 </head>
 <body>
 <div class="app">
@@ -741,7 +742,7 @@ html:has(.cop.show){overflow:hidden}
         var kd=kindOf(ci,i);
         var lockIc='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
         var overlay=tm.locked?'<div class="card-lock"><span class="tier-medal '+tm.cls+'">'+lockIc+'</span><span class="card-lock-name">'+tm.name+' tier — locked</span><span class="card-lock-sub">'+tm.sub+'</span></div>':'';
-        return '<div class="browse-cardm'+(tm.locked?' locked':'')+'" data-ci="'+ci+'" data-tier="'+tier+'"><div class="res-top"><span class="res-ic"><img src="assets/lg-'+logo+'.png" alt="" /></span><span class="res-right"><span class="res-kind '+kd.k+'" title="'+kd.s+'">'+kd.l+'</span><span class="res-prize">'+prizeStr+'</span></span></div><h4>'+it.t+'</h4><div class="card-stack">'+chips+'</div>'+overlay+'</div>';
+        return '<div class="browse-cardm'+(tm.locked?' locked':'')+'" data-ci="'+ci+'" data-left="'+chLeft(ci,i)+'" data-tier="'+tier+'"><div class="res-top"><span class="res-ic"><img src="assets/lg-'+logo+'.png" alt="" /></span><span class="res-right"><span class="res-kind '+kd.k+'" title="'+kd.s+'">'+kd.l+'</span><span class="res-prize">'+prizeStr+'</span></span></div><h4>'+it.t+'</h4><div class="card-stack">'+chips+'</div>'+overlay+'</div>';
       }).join('');
     });
   }
@@ -831,7 +832,7 @@ html:has(.cop.show){overflow:hidden}
       var d=CHDETAIL[ci]||CHDETAIL[0];
       var prize=card.querySelector('.res-prize');
       var lcc=cd.querySelector('.cd-loc-chip');if(kk==='hiring'){var wl=WORKLOC[ci%WORKLOC.length];chipLbls[0].textContent='Experience';cd.querySelector('.cd-effort').textContent=wl.exp;cd.querySelector('.cd-loc').innerHTML=locHtml(ci);lcc.hidden=false;chipLbls[0].parentNode.hidden=false;}else{chipLbls[0].parentNode.hidden=true;lcc.hidden=true;}
-      if(kk==='hiring'){chipLbls[1].textContent='Work';cd.querySelector('.cd-window').textContent=WORKLOC[ci%WORKLOC.length].mode;}else{chipLbls[1].textContent='Timeline';cd.querySelector('.cd-window').textContent=d.window;}
+      if(kk==='hiring'){chipLbls[1].textContent='Work';cd.querySelector('.cd-window').textContent=WORKLOC[ci%WORKLOC.length].mode;}else{chipLbls[1].textContent='Timeline';var lf=card.getAttribute('data-left');cd.querySelector('.cd-window').innerHTML=lf?chWin(d.window,lf):d.window;}
       chipLbls[2].parentNode.hidden=false;chipLbls[2].textContent='Reward';cd.querySelector('.cd-budget').textContent=prize?prize.textContent:'';
       (function(){
         var tier=card.getAttribute('data-tier')||'bronze',tm=(TIERS[tier]||TIERS.bronze),box=cd.querySelector('.cd-split');
@@ -980,7 +981,9 @@ html:has(.cop.show){overflow:hidden}
   var curJobs=false,curKind='all',curTier='all',curLayout='tl',lastTitle='';
   var WORKLOC=[{mode:'Remote',country:'United States',iso:'us',exp:'3 years'},{mode:'Hybrid',country:'Germany',iso:'de',exp:'5 years'},{mode:'Remote',country:'United Kingdom',iso:'gb',exp:'4 years'},{mode:'On-site',country:'Netherlands',iso:'nl',exp:'2 years'},{mode:'Remote',country:'Canada',iso:'ca',exp:'6 years'}];
   function locHtml(ci){var w=WORKLOC[ci%WORKLOC.length];return '<img class="loc-flag" src="assets/ext/flags/'+w.iso+'.png" alt="" />'+w.country;}
-  function tlChips(ci,jobs,kind){if(!jobs&&kind==='hiring'){var w=WORKLOC[ci%WORKLOC.length],d0=CHDETAIL[ci]||CHDETAIL[0];return [['Experience',w.exp],['Work',w.mode],['Location',locHtml(ci)]];}if(jobs){var wj=WORKLOC[ci%WORKLOC.length];return [['Experience',wj.exp],['Work',wj.mode],['Location',locHtml(ci)]];}var d=CHDETAIL[ci]||CHDETAIL[0];return [['Timeline',d.window]];}
+  function chLeft(ci,i){var L=['2 days','6 hrs','30 mins'];return L[((ci*8+(i||0))*5+ci)%3];}
+  function chWin(win,left){return win+'<span class="ch-left'+(/hrs|mins/.test(left)?' soon':'')+'"> / '+left+' remaining</span>';}
+  function tlChips(ci,jobs,kind,idx){if(!jobs&&kind==='hiring'){var w=WORKLOC[ci%WORKLOC.length],d0=CHDETAIL[ci]||CHDETAIL[0];return [['Experience',w.exp],['Work',w.mode],['Location',locHtml(ci)]];}if(jobs){var wj=WORKLOC[ci%WORKLOC.length];return [['Experience',wj.exp],['Work',wj.mode],['Location',locHtml(ci)]];}var d=CHDETAIL[ci]||CHDETAIL[0];return [['Timeline',chWin(d.window,chLeft(ci,idx))]];}
   function renderTimeline(dataset,jobs,append){
     if(!tlScroll)return;var html='';
     dataset.forEach(function(data,ci){
@@ -994,7 +997,7 @@ html:has(.cop.show){overflow:hidden}
         var topRight,rewardChip='';
         if(jobs){topRight='<span class="res-right"><span class="res-kind job">Job</span><span class="res-jobtype">'+it.type+'</span></span>';}
         else{var base=parseInt((it.prize||'').replace(/[^0-9]/g,''),10)||0,amt=base*tm.mult,prizeStr='$'+amt.toLocaleString('en-US');topRight='<span class="res-right"><span class="res-kind '+kd.k+'">'+kd.l+'</span><span class="res-prize">'+prizeStr+'</span></span>';}
-        var meta=tlChips(ci,jobs,kd&&kd.k).map(function(c){return '<div class="tl-chip"><span class="lbl">'+c[0]+'</span><span class="val">'+c[1]+'</span></div>';}).join('')+rewardChip;
+        var meta=tlChips(ci,jobs,kd&&kd.k,idx).map(function(c){return '<div class="tl-chip"><span class="lbl">'+c[0]+'</span><span class="val">'+c[1]+'</span></div>';}).join('')+rewardChip;
         var det=jobs?(JOBDETAIL[ci]||JOBDETAIL[0]):(CHDETAIL[ci]||CHDETAIL[0]);
         var lockIc='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
         var overlay=tm.locked?'<div class="card-lock"><span class="tier-medal '+tm.cls+'">'+lockIc+'</span><span class="card-lock-name">'+tm.name+' tier \u2014 locked</span><span class="card-lock-sub">'+tm.sub+'</span></div>':'';
@@ -1002,7 +1005,7 @@ html:has(.cop.show){overflow:hidden}
         var tagList=(it.s||[]).slice(0,4).map(function(sl){return SLUGLBL[sl]||sl.charAt(0).toUpperCase()+sl.slice(1);});
         var tags='<div class="tl-tags">'+tagList.map(function(t){return '<span class="tl-tag">'+t+'</span>';}).join('')+'</div>';
         var cta='<div class="tl-cta">'+(jobs?'View role':'View challenge')+' <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></div>';
-        html+='<div class="tl-slide" data-cat-title="'+data.title.replace(/"/g,'&quot;')+'"><div class="tl-card'+(tm.locked?' locked':'')+'" data-ci="'+ci+'" data-tier="'+tier+'"><div class="res-top"><span class="res-ic"><img src="assets/lg-'+logo+'.png" alt="" /></span>'+topRight+'</div><h4 class="tl-title">'+it.t+'</h4><div class="tl-meta">'+meta+'</div>'+(jobs?'':'<p class="tl-kindline">'+kd.l+' \u2014 '+kd.s+'</p>')+'<p class="tl-ov">'+det.overview+'</p><div class="card-stack">'+chipsIc+'</div>'+tags+overlay+'</div></div>';
+        html+='<div class="tl-slide" data-cat-title="'+data.title.replace(/"/g,'&quot;')+'"><div class="tl-card'+(tm.locked?' locked':'')+'" data-ci="'+ci+'" data-left="'+chLeft(ci,idx)+'" data-tier="'+tier+'"><div class="res-top"><span class="res-ic"><img src="assets/lg-'+logo+'.png" alt="" /></span>'+topRight+'</div><h4 class="tl-title">'+it.t+'</h4><div class="tl-meta">'+meta+'</div>'+(jobs?'':'<p class="tl-kindline">'+kd.l+' \u2014 '+kd.s+'</p>')+'<p class="tl-ov">'+det.overview+'</p><div class="card-stack">'+chipsIc+'</div>'+tags+overlay+'</div></div>';
       });
     });
     tlScroll.innerHTML=(append?tlScroll.innerHTML:'')+html;

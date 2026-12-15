@@ -304,7 +304,7 @@ function pager(el,total,key,cb,anchor,per){per=per||PER;var p=S[key],pages=Math.
 
 /* ---------- admin activity log ---------- */
 var ALOG='tc-admin-log-v1',ME={email:'ana.kovac@thecolosseum.io',ip:'81.84.12.207',loc:'Lisbon, PT',dev:'Chrome 131 \u00b7 macOS 15'},SES='ses_'+((TODAY/864e5)|0).toString(36)+'k';
-var AREA={acct:'Accounts',money:'Escrow & disputes',sup:'Support',sec:'Security & exports'};
+var AREA={acct:'Accounts',money:'Escrow & disputes',sup:'Support',sec:'Security & exports',cnt:'Help content'};
 function loadLog(){try{return JSON.parse(localStorage.getItem(ALOG))||[];}catch(e){return [];}}
 function logA(cat,verb,tgt,tail,tid,note){var l=loadLog(),t=Date.now();l.unshift({id:'adm_'+(t/1000|0).toString(36)+Math.random().toString(36).slice(2,5),ts:new Date(t).toISOString(),cat:cat,verb:verb,tgt:tgt||'',tail:tail||'',tid:tid||'',note:note||'',ses:SES});try{localStorage.setItem(ALOG,JSON.stringify(l.slice(0,300)));}catch(e){}}
 var tidOf=function(n){var o=D.candidates.concat(D.companies).filter(function(x){return x.name===n;})[0];return o?o.id:'';};
@@ -327,7 +327,7 @@ function aRows(){var q=S.aq.toLowerCase(),min=S.aper?Date.now()-S.aper*864e5:0,r
 var sentence=function(e){return esc(e.verb)+(e.tgt?' <b>'+esc(e.tgt)+'</b>':'')+esc(e.tail);};
 function dayLbl(t){var x=new Date(t);x.setHours(0,0,0,0);var diff=Math.round((TODAY-x.getTime())/864e5);return diff===0?'Today':diff===1?'Yesterday':x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
 function renderActivity(){
-  seg($('aCat'),'acat',[['','All'],['acct','Accounts'],['money','Escrow & disputes'],['sup','Support'],['sec','Security & exports']],renderActivity);
+  seg($('aCat'),'acat',[['','All'],['acct','Accounts'],['money','Escrow & disputes'],['sup','Support'],['sec','Security & exports'],['cnt','Help content']],renderActivity);
   $('aPer').innerHTML=[[7,'7 days'],[30,'30 days'],[0,'All time']].map(function(o){return '<button type="button" data-d="'+o[0]+'"'+(!S.arange&&S.aper===o[0]?' class="on"':'')+'>'+o[1]+'</button>';}).join('')+'<button type="button" data-d="custom" class="cust'+(S.arange?' on':'')+'">'+ICC+(S.arange?sd(S.arange.a)+' \u2013 '+sd(S.arange.b):'Custom')+'</button>';
   var rows=aRows(),sl=page(rows,'ap',20),html='',last='';
   $('aCnt').innerHTML='<b>'+rows.length+'</b> event'+(rows.length===1?'':'s');
@@ -367,7 +367,105 @@ function renderSettings(){}
 })();
 
 /* ---------- routing ---------- */
-var R={overview:renderOverview,candidates:renderCandidates,companies:renderCompanies,support:renderSupport,disputes:renderDisputes,activity:renderActivity,settings:renderSettings};
+/* ---- Help content CMS ---- */
+var HC={side:'candidate',q:'',ren:null,ed:null},HD=null;
+var HI={up:'<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',dn:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',ed:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',eyeOff:'<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.8 9.8 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',chev:'<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>'};
+function hcLoad(){if(!window.TCHelp)return null;HD=TCHelp.draft();return HD;}
+function hcSave(msg){TCHelp.saveDraft(HD);renderHelp();if(msg)toast(msg);}
+function hcSecs(){return HD[HC.side];}
+function hcFind(id){var r=null;hcSecs().forEach(function(s,si){s.items.forEach(function(x,qi){if(x.id===id)r={s:s,si:si,x:x,qi:qi};});});return r;}
+function hcChanges(){var L=TCHelp.live(),n=0;['candidate','company'].forEach(function(sd){
+  var a={},b={};L[sd].forEach(function(s,i){a['s'+s.id]=s.t+'|'+i;s.items.forEach(function(x,j){a[x.id]=[s.id,j,x.q,x.a,!!x.hidden].join('|');});});
+  HD[sd].forEach(function(s,i){b['s'+s.id]=s.t+'|'+i;s.items.forEach(function(x,j){b[x.id]=[s.id,j,x.q,x.a,!!x.hidden].join('|');});});
+  Object.keys(a).forEach(function(k){if(a[k]!==b[k])n++;});Object.keys(b).forEach(function(k){if(!(k in a))n++;});});return n;}
+function hcHl(s){var t=esc(s);if(!HC.q)return t;var q=HC.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return t.replace(new RegExp('('+esc(q)+')','gi'),'<mark>$1</mark>');}
+function hcMdl(o,fn){var m=document.createElement('div');m.className='hc-mscrim';var b=document.createElement('div');b.className='hc-mdl';b.setAttribute('role','dialog');
+  b.innerHTML='<h3>'+esc(o.title)+'</h3><p>'+o.body+'</p><div class="acts"><button class="btn-line" data-x>Cancel</button><button class="btn-black'+(o.danger?' danger':'')+'" data-ok>'+esc(o.cta)+'</button></div>';
+  function close(){m.remove();b.remove();document.removeEventListener('keydown',k,true);}
+  function k(e){if(e.key==='Escape'){e.stopPropagation();close();}}
+  document.addEventListener('keydown',k,true);m.onclick=close;b.querySelector('[data-x]').onclick=close;b.querySelector('[data-ok]').onclick=function(){close();fn();};
+  document.body.appendChild(m);document.body.appendChild(b);b.querySelector('[data-ok]').focus();}
+function renderHelp(){
+  if(!hcLoad()){$('hBody').innerHTML='<div class="hc-none">Help content store didn’t load.</div>';return;}
+  var tot={candidate:0,company:0};['candidate','company'].forEach(function(sd){HD[sd].forEach(function(s){tot[sd]+=s.items.length;});});
+  S.hcside=HC.side;seg($('hSide'),'hcside',[['candidate','Candidate',tot.candidate],['company','Company',tot.company]],function(){HC.side=S.hcside;HC.ren=null;renderHelp();});
+  var ch=hcChanges(),L=TCHelp.live();
+  $('hPub').disabled=!ch;$('hPub').textContent=ch?'Publish '+ch+' change'+(ch>1?'s':''):'Published';
+  $('hState').innerHTML=(ch?'<span class="st warn">Draft · '+ch+' unpublished change'+(ch>1?'s':'')+'</span><button class="lnk" type="button" id="hDisc">Discard draft</button>':'<span class="st ok">Live</span>')+'<span>'+(L.at?'Last published '+ago(L.at)+(L.by?' by '+esc(L.by):''):'Showing the original help content')+'</span>';
+  if(ch)$('hDisc').onclick=function(){hcMdl({title:'Discard draft?',body:'All '+ch+' unpublished change'+(ch>1?'s':'')+' across Candidate and Company help will be lost.',cta:'Discard',danger:1},function(){TCHelp.discard();logA('cnt','Discarded','help content draft','','',ch+' changes');renderHelp();toast('Draft discarded');});};
+  var q=HC.q.toLowerCase(),secs=hcSecs(),shown=0,html='';
+  secs.forEach(function(s,si){
+    var items=s.items.map(function(x,qi){return {x:x,qi:qi};}).filter(function(o){return !q||(o.x.q+' '+o.x.a).toLowerCase().indexOf(q)>=0;});
+    if(q&&!items.length&&s.t.toLowerCase().indexOf(q)<0)return;
+    shown+=items.length;var hid=s.items.filter(function(x){return x.hidden;}).length;
+    html+='<div class="hc-sec" data-s="'+s.id+'"><div class="hc-sh">'+(HC.ren===s.id?'<input type="text" value="'+esc(s.t)+'" data-ren aria-label="Section name" maxlength="60" />':'<h3>'+hcHl(s.t)+'</h3><span class="n">'+s.items.length+' question'+(s.items.length===1?'':'s')+(hid?' · '+hid+' hidden':'')+'</span>')+'<span class="sp"></span>'
+      +'<button class="hc-add" type="button" data-addq>'+HI.plus+'Add question</button>'
+      +'<button class="ib" type="button" data-rens title="Rename section" aria-label="Rename section">'+HI.ed+'</button>'
+      +'<button class="ib" type="button" data-smv="-1" title="Move section up" aria-label="Move section up"'+(si===0||q?' disabled':'')+'>'+HI.up+'</button>'
+      +'<button class="ib" type="button" data-smv="1" title="Move section down" aria-label="Move section down"'+(si===secs.length-1||q?' disabled':'')+'>'+HI.dn+'</button>'
+      +'<button class="ib del" type="button" data-sdel title="Delete section" aria-label="Delete section">'+HI.del+'</button></div>';
+    if(!items.length)html+='<div class="hc-empty">'+(q?'No matching questions in this section.':'No questions yet. Add one so this section shows on Help.')+'</div>';
+    items.forEach(function(o){var x=o.x;
+      html+='<div class="hc-q'+(x.hidden?' off':'')+'" data-q="'+x.id+'" tabindex="0" role="button" aria-label="Edit: '+esc(x.q)+'"><span class="no">'+(o.qi+1)+'</span><span class="tx"><b>'+hcHl(x.q)+'</b><span>'+hcHl(x.a)+'</span></span>'
+        +'<span class="tg">'+(x.hidden?'<span class="st">Hidden</span>':'')+'</span><span class="ops">'
+        +'<button class="ib" type="button" data-qmv="-1" title="Move up" aria-label="Move up"'+(o.qi===0||q?' disabled':'')+'>'+HI.up+'</button>'
+        +'<button class="ib" type="button" data-qmv="1" title="Move down" aria-label="Move down"'+(o.qi===s.items.length-1||q?' disabled':'')+'>'+HI.dn+'</button>'
+        +'<button class="ib" type="button" data-qvis title="'+(x.hidden?'Show on Help':'Hide from Help')+'" aria-label="'+(x.hidden?'Show on Help':'Hide from Help')+'">'+(x.hidden?HI.eyeOff:HI.eye)+'</button>'
+        +'<button class="ib del" type="button" data-qdel title="Delete" aria-label="Delete question">'+HI.del+'</button></span></div>';});
+    html+='</div>';});
+  $('hBody').innerHTML=html||'<div class="hc-none">'+(q?'Nothing matches “'+esc(HC.q)+'”.':'No sections yet. Add one to start.')+'</div>';
+  $('hCnt').innerHTML=q?'<b>'+shown+'</b> matching question'+(shown===1?'':'s'):'<b>'+secs.length+'</b> section'+(secs.length===1?'':'s')+' · <b>'+tot[HC.side]+'</b> questions';
+  var ri=$('hBody').querySelector('[data-ren]');if(ri){ri.focus();ri.select();var done=false;var fin=function(ok){if(done)return;done=true;var sec=hcSecs().filter(function(s){return s.id===HC.ren;})[0];HC.ren=null;var v=ri.value.trim();if(ok&&sec&&v&&v!==sec.t){sec.t=v;hcSave('Section renamed');}else renderHelp();};
+    ri.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();fin(true);}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fin(false);}};ri.onblur=function(){fin(true);};}
+}
+function hcEdit(id,secId){
+  var f=id?hcFind(id):null,x=f?f.x:{q:'',a:'',hidden:false},sid=f?f.s.id:(secId||(hcSecs()[0]||{}).id);
+  if(!hcSecs().length){toast('Add a section first');return;}
+  HC.ed={id:id||null};S.dr={k:'help',id:id||'new'};
+  var opts=hcSecs().map(function(s){return '<option value="'+s.id+'"'+(s.id===sid?' selected':'')+'>'+esc(s.t)+'</option>';}).join('');
+  $('drawer').innerHTML='<div class="dr-h"><div style="flex:1;min-width:0"><div class="pri" style="margin-bottom:6px">'+(HC.side==='company'?'Company':'Candidate')+' help</div><h2 style="font-family:P22Mackinac,serif;font-weight:500;font-size:22px;margin:0">'+(id?'Edit question':'New question')+'</h2></div><button class="ib" type="button" id="hcX" aria-label="Close">'+ICX+'</button></div>'
+    +'<div class="dr-b">'
+    +'<div class="hc-fld"><label for="hcS">Section</label><select class="hc-in" id="hcS">'+opts+'</select></div>'
+    +'<div class="hc-fld"><label for="hcQ">Question</label><input class="hc-in" id="hcQ" type="text" maxlength="140" value="'+esc(x.q)+'" placeholder="e.g. When do I get paid?" /><div class="hint"><span>Write it the way a user would ask it.</span><span id="hcQn"></span></div></div>'
+    +'<div class="hc-fld"><label for="hcA">Answer</label><textarea class="hc-in" id="hcA" maxlength="1200" placeholder="A short, plain-language answer. Line breaks are kept.">'+esc(x.a)+'</textarea><div class="hint"><span>Keep it under 4 sentences where you can.</span><span id="hcAn"></span></div></div>'
+    +'<label class="hc-vis" for="hcV"><span><b>Show on Help</b><span>Turn off to keep it in the draft without users seeing it.</span></span><input class="hc-sw" id="hcV" type="checkbox" role="switch"'+(x.hidden?'':' checked')+' /></label>'
+    +'<div class="hc-fld"><label>Preview</label><div class="hc-pv"><div class="t" id="hcPt"></div><div class="q"><span id="hcPq"></span>'+HI.chev+'</div><div class="a" id="hcPa"></div></div></div>'
+    +'</div><div class="dr-f">'+(id?'<button class="btn-line" type="button" id="hcDel" style="color:var(--red)">Delete</button>':'')+'<span class="sp"></span><button class="btn-line" type="button" id="hcC">Cancel</button><button class="btn-black" type="button" id="hcOk">'+(id?'Save changes':'Add question')+'</button></div>';
+  var Q=$('hcQ'),A=$('hcA'),SS=$('hcS');
+  function pv(){$('hcPq').textContent=Q.value||'Your question';$('hcPa').textContent=A.value||'Your answer';$('hcPt').textContent=SS.options[SS.selectedIndex].text;$('hcQn').textContent=Q.value.length+'/140';$('hcAn').textContent=A.value.length+'/1200';Q.classList.remove('bad');A.classList.remove('bad');}
+  [Q,A].forEach(function(e){e.oninput=pv;});SS.onchange=pv;pv();
+  $('drawer').classList.add('on');$('scrim').classList.add('on');$('drawer').setAttribute('aria-hidden','false');setTimeout(function(){(id?A:Q).focus();},60);
+  $('hcX').onclick=$('hcC').onclick=closeDr;
+  $('hcOk').onclick=function(){var qv=Q.value.trim(),av=A.value.trim();if(!qv){Q.classList.add('bad');Q.focus();return;}if(!av){A.classList.add('bad');A.focus();return;}
+    var tgt=hcSecs().filter(function(s){return s.id===SS.value;})[0];
+    if(f){var cur=hcFind(id);if(cur.s.id!==tgt.id){cur.s.items.splice(cur.qi,1);tgt.items.push(cur.x);}cur.x.q=qv;cur.x.a=av;cur.x.hidden=!$('hcV').checked;}
+    else tgt.items.push({id:TCHelp.uid('q'),q:qv,a:av,hidden:!$('hcV').checked});
+    TCHelp.saveDraft(HD);closeDr();hcSave(f?'Question saved to draft':'Question added to draft');};
+  if(id)$('hcDel').onclick=function(){hcDelQ(id);};
+}
+function hcDelQ(id){var f=hcFind(id);if(!f)return;hcMdl({title:'Delete this question?',body:'“'+esc(f.x.q)+'” will be removed from '+(HC.side==='company'?'Company':'Candidate')+' help when you publish.',cta:'Delete',danger:1},function(){f.s.items.splice(f.qi,1);TCHelp.saveDraft(HD);if(S.dr&&S.dr.k==='help')closeDr();hcSave('Question deleted');});}
+$('hBody').addEventListener('click',function(e){
+  var b=e.target.closest('button'),sec=e.target.closest('[data-s]'),row=e.target.closest('[data-q]');if(!sec)return;
+  var secs=hcSecs(),si=secs.findIndex(function(s){return s.id===sec.getAttribute('data-s');}),s=secs[si];
+  if(b&&b.disabled)return;
+  if(b&&b.hasAttribute('data-addq'))return hcEdit(null,s.id);
+  if(b&&b.hasAttribute('data-rens')){HC.ren=s.id;return renderHelp();}
+  if(b&&b.hasAttribute('data-smv')){var d=+b.getAttribute('data-smv');secs.splice(si,1);secs.splice(si+d,0,s);return hcSave();}
+  if(b&&b.hasAttribute('data-sdel'))return hcMdl({title:'Delete “'+s.t+'”?',body:'The section and its '+s.items.length+' question'+(s.items.length===1?'':'s')+' will be removed from '+(HC.side==='company'?'Company':'Candidate')+' help when you publish.',cta:'Delete section',danger:1},function(){secs.splice(si,1);hcSave('Section deleted');});
+  if(!row)return;var id=row.getAttribute('data-q'),f=hcFind(id);
+  if(b&&b.hasAttribute('data-qmv')){var dd=+b.getAttribute('data-qmv');s.items.splice(f.qi,1);s.items.splice(f.qi+dd,0,f.x);return hcSave();}
+  if(b&&b.hasAttribute('data-qvis')){f.x.hidden=!f.x.hidden;return hcSave(f.x.hidden?'Hidden from Help':'Shown on Help');}
+  if(b&&b.hasAttribute('data-qdel'))return hcDelQ(id);
+  if(!b)hcEdit(id);
+});
+$('hBody').addEventListener('keydown',function(e){var r=e.target.closest&&e.target.closest('.hc-q');if(r&&e.target===r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hcEdit(r.getAttribute('data-q'));}});
+$('hQ').oninput=function(){HC.q=this.value.trim();renderHelp();};
+$('hNewQ').onclick=function(){var secs=hcSecs();hcEdit(null,secs.length?secs[0].id:null);};
+$('hNewSec').onclick=function(){var s={id:TCHelp.uid('s'),t:'New section',items:[]};hcSecs().push(s);HC.q='';$('hQ').value='';HC.ren=s.id;TCHelp.saveDraft(HD);renderHelp();var el=$('hBody').querySelector('[data-s="'+s.id+'"]');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});};
+$('hPrev').onclick=function(){window.open((HC.side==='company'?'Company':'Candidate')+' - Help.html?preview=draft','_blank');};
+$('hPub').onclick=function(){var ch=hcChanges();if(!ch)return;var empty=0;['candidate','company'].forEach(function(sd){HD[sd].forEach(function(s){if(!s.items.some(function(x){return !x.hidden;}))empty++;});});
+  hcMdl({title:'Publish help changes?',body:'<b>'+ch+' change'+(ch>1?'s':'')+'</b> go live on Candidate and Company help straight away.'+(empty?' '+empty+' empty or fully hidden section'+(empty>1?'s':'')+' won’t show.':''),cta:'Publish'},function(){TCHelp.publish(ME&&ME.name||'Ana Kovač');logA('cnt','Published','help content','','',ch+' change'+(ch>1?'s':''));renderHelp();toast('Help content published');});};
+var R={overview:renderOverview,candidates:renderCandidates,companies:renderCompanies,support:renderSupport,disputes:renderDisputes,activity:renderActivity,help:renderHelp,settings:renderSettings};
 function rerender(){R[S.view]();}
 function renderBadges(){var t=cnt(D.tickets,'status','open'),d=D.disputes.filter(function(x){return x.status!=='resolved';}).length;$('nSup').textContent=t||'';$('nSup').style.display=t?'':'none';$('nDis').textContent=d||'';$('nDis').style.display=d?'':'none';if(S.view==='overview')renderAttention();}
 function go(v,silent){S.view=v;document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});document.querySelectorAll('#nav a,#appUser [data-v]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===v);});$('appUser').classList.remove('open');if(!silent)rerender();}

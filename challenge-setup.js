@@ -83,6 +83,9 @@ var css=''
 +'.cs-pm-bk{font:inherit;font-size:13px;font-weight:600;color:var(--t-mute);background:none;border:0;padding:10px 4px;cursor:pointer}.cs-pm-bk:hover{color:var(--ink2)}'
 +'.cs-pm-go{font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:var(--ink2);border:0;border-radius:999px;padding:12px 22px;cursor:pointer;transition:background .15s}.cs-pm-go:hover{background:var(--blue)}.cs-pm-go:disabled{background:#d9d8d4;cursor:default}'
 +'.cs-types{display:flex;flex-direction:column;gap:8px}'
++'.cs-medal{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}.cs-medal svg{width:16px;height:16px;fill:#fff;stroke:none}'
++'.cs-medal.bronze{background:linear-gradient(135deg,#cd7f32,#a9691f)}.cs-medal.gold{background:linear-gradient(135deg,#e6c200,#b8901a)}.cs-medal.platinum{background:linear-gradient(135deg,#dfe3e8,#a7adba)}'
++'.cs-def{font-style:normal;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:var(--t-mute);background:var(--field);border-radius:999px;padding:2px 7px;margin-left:8px;vertical-align:1px}'
 +'.cs-type{display:flex;align-items:center;gap:13px;width:100%;text-align:left;font:inherit;padding:13px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}'
 +'.cs-type:hover{border-color:#c9c8c3}.cs-type.on{border-color:var(--ink2);box-shadow:0 0 0 1px var(--ink2)}'
 +'.cs-type-ic{flex:none;display:grid}.cs-type-ic svg{width:20px;height:20px;stroke:var(--t-mute);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.cs-type.on .cs-type-ic svg{stroke:var(--ink2)}'
@@ -205,14 +208,18 @@ function openSteps(){var it=cur();if(!it)return;closeSteps();
   var bk=document.createElement('div');bk.className='cs-pmb cs-own';pm=bk;
   bk.innerHTML='<div class="cs-pm" role="dialog" aria-modal="true" aria-labelledby="csPmT"><button type="button" class="cs-pm-x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="cs-pm-bars"></div><span class="cs-pm-k"></span><h3 class="cs-pm-t" id="csPmT"></h3><p class="cs-pm-p"></p><div class="cs-pm-b"></div><div class="cs-pm-f"><button type="button" class="cs-pm-bk">Back</button><button type="button" class="cs-pm-go">Continue</button></div></div>';
   document.body.appendChild(bk);root.classList.add('cs-lock');
-  function steps(){return S.type==='job'?['type']:['type','tl','rw'];}
-  function upd(){var sl=steps(),k=sl[S.i],c=cur(),ok=k==='type'?!!S.type:k==='tl'?!needTL(c):!needRW(c),last=S.i===sl.length-1,go=bk.querySelector('.cs-pm-go');
+  function steps(){return S.type==='job'?['type']:['type','tier','tl','rw'];}
+  if(!it.tier)it.tier='bronze';
+  var TIERS=[['bronze','Bronze','Open to every candidate. The widest reach, and the usual place to start.','Default'],['gold','Gold','Only candidates who have completed 3 or more challenges. A smaller, more experienced pool.',''],['platinum','Platinum','Only candidates who have won a Gold challenge. The most proven pool, for your hardest problems.','']];
+  function upd(){var sl=steps(),k=sl[S.i],c=cur(),ok=k==='type'?!!S.type:k==='tier'?!!c.tier:k==='tl'?!needTL(c):!needRW(c),last=S.i===sl.length-1,go=bk.querySelector('.cs-pm-go');
     go.disabled=!ok;go.textContent=!last?'Continue':S.type==='bounty'?'Publish bounty':'Continue';bk.querySelector('.cs-pm-bk').style.visibility=S.i?'visible':'hidden';}
   function render(){var sl=steps(),k=sl[S.i],T=bk.querySelector('.cs-pm-t'),P=bk.querySelector('.cs-pm-p'),B=bk.querySelector('.cs-pm-b'),c=cur();
     bk.querySelector('.cs-pm-bars').innerHTML=sl.map(function(_,j){return '<i'+(j<=S.i?' class="on"':'')+'></i>';}).join('');
     bk.querySelector('.cs-pm-k').textContent=sl.length>1?'Step '+(S.i+1)+' of '+sl.length:'Publish';
-    if(k==='type'){T.textContent='How should this go live?';P.textContent='Bounty and hiring challenges need a timeline and a reward next.';
+    if(k==='type'){T.textContent='How should this go live?';P.textContent='Bounty and hiring challenges need a tier, a timeline and a reward next.';
       B.innerHTML='<div class="cs-types" role="radiogroup">'+TY.map(function(t){return '<button type="button" role="radio" aria-checked="'+(S.type===t.k)+'" class="cs-type'+(S.type===t.k?' on':'')+'" data-k="'+t.k+'"><span class="cs-type-ic">'+t.ic+'</span><span class="cs-type-tx"><b>'+esc(t.t)+'</b><span>'+esc(t.s)+'</span></span><span class="cs-radio"></span></button>';}).join('')+'</div>';}
+    else if(k==='tier'){T.textContent='Who can enter?';P.textContent='Tiers decide which candidates see this challenge.';
+      B.innerHTML='<div class="cs-types cs-tiers" role="radiogroup" aria-label="Challenge tier">'+TIERS.map(function(t){var on=c.tier===t[0];return '<button type="button" role="radio" aria-checked="'+on+'" class="cs-type cs-tier'+(on?' on':'')+'" data-tier="'+t[0]+'"><span class="cs-medal '+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg></span><span class="cs-type-tx"><b>'+t[1]+(t[3]?'<em class="cs-def">'+t[3]+'</em>':'')+'</b><span>'+t[2]+'</span></span><span class="cs-radio"></span></button>';}).join('')+'</div>';}
     else if(k==='tl'){T.textContent='How long do candidates have?';P.textContent='The clock starts when a candidate is invited. Pick a preset or set your own.';
       B.innerHTML='<div class="cs-tl">'+tlHTML(false)+'</div>';var bx=B.firstChild;tlBind(bx,function(){return cur().window;},function(v){cur().__pmTL=1;setTL(v);tlSync(bx,v);upd();},false);tlSync(bx,c.window);}
     else{T.textContent='Set the reward';P.textContent=S.type==='hiring'?'Split it across the top 3. First place is paid as a signing bonus to the winning hire.':'Paid out for solving the problem, split across the top 3.';
@@ -222,6 +229,7 @@ function openSteps(){var it=cur();if(!it)return;closeSteps();
   function finish(){var t=S.type;closeSteps();var o=detail.querySelector('.ch-pub-opt[data-pub="'+t+'"]');if(o)o.click();}
   bk.addEventListener('click',function(e){
     if(e.target===bk||e.target.closest('.cs-pm-x')){closeSteps();return;}
+    var tr=e.target.closest('.cs-tier');if(tr){cur().tier=tr.getAttribute('data-tier');render();return;}
     var ty=e.target.closest('.cs-type');if(ty){S.type=ty.getAttribute('data-k');render();return;}
     if(e.target.closest('.cs-pm-bk')){if(S.i>0){S.i--;render();}return;}
     var go=e.target.closest('.cs-pm-go');if(go&&!go.disabled){var sk=steps()[S.i],c=cur();if(sk==='tl')c.__pmTL=1;if(sk==='rw')c.__pmRW=1;syncChips();if(S.i<steps().length-1){S.i++;render();}else finish();}});

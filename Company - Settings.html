@@ -5,7 +5,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="format-detection" content="telephone=no,date=no,address=no,email=no" />
 <title>theColosseum — Company settings</title>
-<link rel="stylesheet" href="colosseum.css" /><link rel="stylesheet" href="app-shell.css?v=2" />
+<link rel="stylesheet" href="colosseum.css" /><link rel="stylesheet" href="app-shell.css?v=3" />
 <style>
 :root{--blue:#678DC6;--field:#f4f4f3;--line:#e6e4df;--ink2:#1c1d1c;--gold:#c9a24a;--green:#2f6d4a}
 html,body{height:auto}
@@ -99,6 +99,66 @@ a:hover{color:var(--blue)}
 .tm-conf{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;padding:12px 14px;border-radius:12px;background:oklch(0.6 0.13 25 / .06);font-size:13px;line-height:1.5;color:var(--t-body)}.tm-conf b{color:var(--ink2)}.tm-conf>div{display:flex;gap:8px}
 @media (max-width:640px){.tm-hd{flex-direction:column}.tm-inv{grid-template-columns:minmax(0,1fr)}.tm-row{grid-template-columns:minmax(0,1fr) 34px;row-gap:10px}.tm-m{grid-column:1}.tm-rm,.tm-row>span:last-of-type{grid-column:2;grid-row:1}.tm-dd,.tm-fixed{grid-column:1}.tm-pb{grid-column:1/-1;justify-self:start;padding-left:0}.tm-perms{grid-template-columns:minmax(0,1fr);padding-left:0}.st-sec{padding:22px 18px}}
 @media (max-width:640px){.tm-row{grid-template-columns:minmax(0,1fr) 44px;column-gap:10px;row-gap:0;padding:18px 16px 6px}.tm-m{gap:14px;align-items:center}.tm-av{width:48px;height:48px}.tm-m b{font-size:17px;gap:8px;white-space:normal;flex-wrap:wrap;line-height:1.25}.tm-tag{font-size:11.5px;padding:3px 9px;letter-spacing:.03em}.tm-m em{font-size:14px;margin-top:4px}.tm-rm{width:44px;height:44px;align-self:start}.tm-fixed,.tm-dd{grid-column:1/-1;margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}.tm-fixed{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding-left:0;font-size:15px;font-weight:600;color:var(--ink2)}.tm-fixed:before,.tm-dd:before{content:"Role";font-size:15px;font-weight:500;color:var(--t-mute)}.tm-dd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:6px}.tm-dd .tm-dd-btn{width:auto;min-width:160px;min-height:44px;font-size:15px}.tm-pb{grid-column:1/-1;justify-self:stretch;width:100%;justify-content:flex-start;min-height:52px;padding:0;border-top:1px solid var(--line);border-radius:0;font-size:15px;font-weight:500;color:var(--t-mute)}.tm-pb:hover{background:none}.tm-pb span{order:2;margin-left:auto;font-size:15px;font-weight:600;color:var(--ink2)}.tm-pb svg{order:3;width:18px;height:18px;color:var(--ink2)}.tm-perms,.tm-note,.tm-conf{margin-bottom:12px}}
+/* notifications, 2FA, sign out */
+.st-nhd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.st-nhd .st-h{margin:0 0 4px}
+.st-nhd .st-p{margin:0}
+.st-nr{display:flex;align-items:center;gap:10px;flex:none;margin-top:2px}
+.st-ncount{font-size:11.5px;font-weight:700;color:var(--t-mute);background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px 11px;white-space:nowrap}
+.st-chev{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff;transition:border-color .15s,transform .25s}
+.st-chev svg{width:15px;height:15px;fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st-nhd:hover .st-chev{border-color:var(--ink2)}
+.st-nhd:focus-visible{outline:none}.st-nhd:focus-visible .st-chev{box-shadow:0 0 0 3px rgba(103,141,198,.25);border-color:var(--blue)}
+.st-notif.open .st-chev{transform:rotate(180deg)}
+.st-nbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.st-nbody>div{overflow:hidden;min-height:0}
+.st-notif.open .st-nbody{grid-template-rows:1fr}
+.st-ngrp{font-size:13.5px;font-weight:700;color:var(--ink2);margin:22px 0 10px}
+.st-ngrp:first-child{margin-top:22px}
+.st-nrow{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;transition:border-color .15s}
+.st-nrow+.st-nrow{margin-top:8px}
+.st-nrow:hover{border-color:#d4d1ca}
+.st-nrow.lock{cursor:default}.st-nrow.lock:hover{border-color:var(--line)}
+.st-nt b{display:block;font-size:13.5px;font-weight:700;color:var(--ink2);margin:0 0 2px}
+.st-nt span{display:block;font-size:12.5px;line-height:1.45;color:var(--t-mute)}
+.st-nrt{display:flex;align-items:center;gap:10px;flex:none}
+.st-always{font-size:12px;font-weight:700;color:var(--t-mute);white-space:nowrap}
+.st-sw{position:relative;width:36px;height:21px;flex:none;appearance:none;-webkit-appearance:none;margin:0;border-radius:999px;background:#d9d6cf;cursor:pointer;transition:background .18s}
+.st-sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .18s}
+.st-sw:checked{background:var(--ink2)}
+.st-sw:checked::after{transform:translateX(15px)}
+.st-sw:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(103,141,198,.3)}
+.st-sw:disabled{background:#8d8c88;cursor:default}
+.st-nsaved{font-size:12.5px;font-weight:600;color:#2f6d4a;margin:16px 0 0;min-height:18px;opacity:0;transition:opacity .2s}
+.st-nsaved.on{opacity:1}
+.st-2fa-set{display:none;margin-top:4px;border:1px solid var(--line);border-radius:16px;padding:18px;gap:18px;grid-template-columns:132px minmax(0,1fr);align-items:start}
+.st-2fa.setup .st-2fa-set{display:grid}
+.st-2fa.setup .st-2fa-off{display:none}
+.st-qr{width:132px;height:132px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px;box-sizing:border-box}
+.st-qr svg{width:100%;height:100%;display:block}
+.st-steps{margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--t-body)}
+.st-key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600;color:var(--ink2);background:var(--field);border-radius:8px;padding:2px 8px;letter-spacing:.06em}
+.st-code{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.st-code .st-in{width:150px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}
+.st-2fa-on{display:none}
+.st-2fa.on .st-2fa-on{display:block}
+.st-2fa.on .st-2fa-off{display:none}
+.st-so-msg{margin-top:14px}
+@media (max-width:640px){.st-2fa-set{grid-template-columns:minmax(0,1fr)}.st-nhd{flex-wrap:wrap}.st-ncount{display:none}.st-nrow{align-items:flex-start}.st-nrt{margin-top:2px}.st-always{display:none}}
+.st-badge{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 11px;background:var(--field);color:var(--t-mute);border:1px solid var(--line)}
+.st-badge i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-badge.on{color:#2f6d4a;background:rgba(47,109,74,.08);border-color:rgba(47,109,74,.2)}
+.st-hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 4px}
+.st-hrow .st-h{margin:0}
+.st-spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:stSpin .7s linear infinite}
+@keyframes stSpin{to{transform:rotate(360deg)}}
+.st-2fa-on .st-fld{margin:0 0 18px}
+.st-codes{display:none;margin:18px 0 0;padding:16px;border-radius:14px;background:var(--field)}
+.st-codes.on{display:block}
+.st-codes p{margin:0 0 12px;font-size:13px;line-height:1.55;color:var(--t-body)}
+.st-codes ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px;padding:0;list-style:none}
+.st-codes li{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 0;text-align:center;letter-spacing:.05em}
+@media (max-width:640px){.st-codes ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
 a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important;pointer-events:none}
 </style>
 <style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><script id="nav-ca-hide">(function(){try{var s=(matchMedia('(max-width:760px)').matches?{}:JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{});document.documentElement.setAttribute('data-tw-chpage-layout',(s.chpage&&s.chpage.layout)||'command');}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
@@ -122,7 +182,7 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
   </div>
   <div class="page">
     <h1 class="st-title">Settings</h1>
-    <p class="st-sub">Manage your team and how you sign in to theColosseum.</p>
+    <p class="st-sub">Manage your team, emails and how you sign in to theColosseum.</p>
     <section class="st-sec" id="team"></section>
     <hr class="st-div" />
     <section class="st-sec">
@@ -138,6 +198,40 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
         <div class="st-acts"><button class="st-btn" type="submit">Update password</button><button class="st-link" type="button" id="pwForgot">Forgot your password?</button></div>
       </form>
       <div class="st-reset" id="pwReset">We sent a reset link to <b>hiring@nimbuslab.io</b>. It expires in 30 minutes. <button class="st-link" type="button" id="pwResend">Resend</button></div>
+    </section>
+    <section class="st-sec st-notif" id="notifSec">
+      <button class="st-nhd" type="button" id="notifTog" aria-expanded="false" aria-controls="notifBody">
+        <span><h2 class="st-h">Email notifications</h2><p class="st-p">Choose which emails we send you. You’ll still see every update under the bell.</p></span>
+        <span class="st-nr"><span class="st-ncount" id="notifCount"></span><span class="st-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span>
+      </button>
+      <div class="st-nbody" id="notifBody"><div id="notifList"></div></div>
+    </section>
+    <section class="st-sec st-2fa" id="tfaSec">
+      <div class="st-hrow"><h2 class="st-h">Two-step verification</h2><span class="st-badge" id="tfaBadge"><i></i><span>Off</span></span></div>
+      <div class="st-2fa-off">
+        <p class="st-p">Off. Add a code from an authenticator app to your sign-in for extra security.</p>
+        <div class="st-acts"><button class="st-btn" type="button" id="tfaStart">Turn on</button></div>
+      </div>
+      <div class="st-2fa-set">
+        <div class="st-qr" id="tfaQr" aria-label="QR code for your authenticator app"></div>
+        <div>
+          <ol class="st-steps"><li>Scan the code with Google Authenticator, 1Password or a similar app.</li><li>Can’t scan? Enter this key: <span class="st-key">JBSW Y3DP EHPK 3PXP</span></li><li>Type the 6-digit code the app shows.</li></ol>
+          <div class="st-code"><input class="st-in" id="tfaCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" /><button class="st-btn" type="button" id="tfaVerify">Verify</button><button class="st-link" type="button" id="tfaCancel">Cancel</button></div>
+          <p class="st-msg" id="tfaMsg" style="margin-top:10px"></p>
+        </div>
+      </div>
+      <div class="st-2fa-on">
+        <p class="st-p">On. You’ll enter a code from your authenticator app when you sign in.</p>
+        <div class="st-fld"><label class="st-lbl" for="tfaPw">Password</label><input class="st-in" id="tfaPw" type="password" autocomplete="current-password" placeholder="Enter your password (empty if you sign in with Google)" /></div>
+        <div class="st-acts"><button class="st-btn ghost" type="button" id="tfaCodes">New backup codes</button><button class="st-btn danger" type="button" id="tfaOff">Turn off</button></div>
+        <div class="st-codes" id="tfaCodeBox"><p>Your new backup codes. Each works once if you lose your phone. Your old codes no longer work.</p><ol id="tfaCodeList"></ol><div class="st-acts"><button class="st-btn ghost" type="button" id="tfaCopy">Copy codes</button></div></div>
+      </div>
+    </section>
+    <section class="st-sec">
+      <h2 class="st-h">Sign out</h2>
+      <p class="st-p">Sign out of this browser, or of every device where you’re signed in.</p>
+      <div class="st-acts"><button class="st-btn" type="button" id="soOne">Log out</button><button class="st-btn ghost" type="button" id="soAll">Sign out of all devices</button></div>
+      <p class="st-msg ok st-so-msg" id="soMsg"></p>
     </section>
   </div>
 </div>
@@ -166,5 +260,54 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
 <script src="company-dash.js?v=2"></script><script src="team-settings.js?v=2"></script>
 <script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=3" data-header-only></script>
 <style id="st-mobile-css">@media (max-width:640px){.st-row2,.st-grid{grid-template-columns:minmax(0,1fr)}}</style><script src="company-mobile.js?v=22"></script>
+<script>
+(function(){
+  var GROUPS=[
+    ['Payments',[['dep','Funds deposited','When money you add to escrow clears and is ready to use.'],['rel','Reward released','When a reward you set is paid out to a winner.'],['rem','Release reminder','Before a reward releases automatically, while you can still dispute it.'],['ref','Refund issued','When unused escrow funds are returned to you.'],['pm','Payment method changed','When the card or bank account on file changes. Always sent, for your security.',1]]],
+    ['Challenges',[['live','Challenge live','When a challenge you posted goes live.'],['ent','New entries','A daily summary of new entries to your challenges.'],['dl','Deadline approaching','Two days before a challenge you posted closes.'],['rev','Ready to review','When a challenge closes and its entries are ready for judging.'],['acc','Winner accepted','When a winner accepts their reward.']]],
+    ['Interviews',[['aid','AI interview completed','When a candidate finishes an AI interview you sent.'],['iac','Interview accepted','When a candidate accepts your interview invitation.'],['isch','Interview scheduled','When an interview is booked.'],['ican','Interview cancelled','When a candidate cancels or asks to reschedule.'],['irem','Interview reminder','Before an interview starts.']]],
+    ['Messages',[['msg','Unread messages','When a message from a candidate waits for you.']]],
+    ['Jobs',[['japp','New applications','When someone applies to a job you posted.'],['jl','Job listed','When a job you posted goes live.'],['jf','Job description failed','When a job description could not be generated.']]],
+    ['Team',[['tj','Member joined','When someone accepts your invite to the team.'],['tp','Role or permissions changed','When a teammate’s role or permissions change. Always sent, for your security.',1]]]
+  ];
+  var KEY='tc-co-notif2',st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var list=document.getElementById('notifList'),h='';
+  GROUPS.forEach(function(g){h+='<div class="st-ngrp">'+g[0]+'</div>';g[1].forEach(function(r){var lock=r[3],on=lock||st[r[0]]!==false,id='nt-'+r[0];
+    h+='<label class="st-nrow'+(lock?' lock':'')+'" for="'+id+'"><span class="st-nt"><b>'+r[1]+'</b><span>'+r[2]+'</span></span><span class="st-nrt">'+(lock?'<span class="st-always">Always on</span>':'')+'<input class="st-sw" type="checkbox" role="switch" id="'+id+'" data-k="'+r[0]+'"'+(on?' checked':'')+(lock?' disabled':'')+' aria-label="'+r[1]+'" /></span></label>';});});
+  list.innerHTML=h+'<p class="st-nsaved" id="notifSaved">Saved.</p>';
+  var cnt=document.getElementById('notifCount'),saved=document.getElementById('notifSaved'),t;
+  function count(){var all=list.querySelectorAll('.st-sw'),on=list.querySelectorAll('.st-sw:checked');cnt.textContent=on.length+' of '+all.length+' on';}
+  count();
+  list.addEventListener('change',function(e){var k=e.target.getAttribute('data-k');if(!k)return;st[k]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(x){}count();saved.classList.add('on');clearTimeout(t);t=setTimeout(function(){saved.classList.remove('on')},1800);});
+  var sec=document.getElementById('notifSec'),tog=document.getElementById('notifTog');
+  tog.addEventListener('click',function(){var o=sec.classList.toggle('open');tog.setAttribute('aria-expanded',o);});
+
+  /* two-step */
+  var TK='tc-co-2fa',ts=document.getElementById('tfaSec'),tb=document.getElementById('tfaBadge'),code=document.getElementById('tfaCode'),tm=document.getElementById('tfaMsg');
+  function tr(on){ts.classList.remove('setup');ts.classList.toggle('on',on);tb.classList.toggle('on',on);tb.querySelector('span').textContent=on?'On':'Off';}
+  tr(localStorage.getItem(TK)==='1');
+  (function(){var n=25,c=4,s='';var seed=7;function r(){seed=(seed*9301+49297)%233280;return seed/233280;}
+    function fin(x,y){return '<rect x="'+x+'" y="'+y+'" width="7" height="7" fill="#1c1d1c"/><rect x="'+(x+1)+'" y="'+(y+1)+'" width="5" height="5" fill="#fff"/><rect x="'+(x+2)+'" y="'+(y+2)+'" width="3" height="3" fill="#1c1d1c"/>';}
+    for(var y=0;y<n;y++)for(var x=0;x<n;x++){if((x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16))continue;if(r()<.48)s+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#1c1d1c"/>';}
+    document.getElementById('tfaQr').innerHTML='<svg viewBox="0 0 25 25" shape-rendering="crispEdges">'+s+fin(0,0)+fin(18,0)+fin(0,18)+'</svg>';})();
+  document.getElementById('tfaStart').onclick=function(){ts.classList.add('setup');tm.textContent='';code.value='';setTimeout(function(){code.focus()},50);};
+  document.getElementById('tfaCancel').onclick=function(){tr(false);};
+  code.addEventListener('input',function(){code.value=code.value.replace(/\D/g,'').slice(0,6);code.classList.remove('bad');tm.textContent='';});
+  document.getElementById('tfaVerify').onclick=function(){if(code.value.length!==6){code.classList.add('bad');tm.className='st-msg err';tm.textContent='Enter the 6-digit code from your app.';return;}localStorage.setItem(TK,'1');tr(true);};
+  code.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('tfaVerify').click();});
+  var cb=document.getElementById('tfaCodeBox'),cl=document.getElementById('tfaCodeList'),pw=document.getElementById('tfaPw');
+  function rc(){var a='abcdefghjkmnpqrstuvwxyz23456789',o='';for(var k=0;k<8;k++){var c='';for(var n=0;n<8;n++){c+=a[Math.floor(Math.random()*a.length)];if(n===3)c+='-';}o+='<li>'+c+'</li>';}cl.innerHTML=o;}
+  document.getElementById('tfaCodes').onclick=function(){rc();cb.classList.add('on');};
+  document.getElementById('tfaCopy').onclick=function(){var t=[].map.call(cl.children,function(x){return x.textContent}).join('\n');try{navigator.clipboard.writeText(t)}catch(e){}this.textContent='Copied';var b=this;setTimeout(function(){b.textContent='Copy codes'},1500);};
+  document.getElementById('tfaOff').onclick=function(){if(confirm('Turn off two-step verification? Your sign-in will only need your password.')){localStorage.setItem(TK,'0');pw.value='';cb.classList.remove('on');tr(false);}};
+
+  /* sign out */
+  var sm=document.getElementById('soMsg');
+  document.getElementById('soOne').onclick=function(){this.disabled=true;this.innerHTML='<span class="st-spin"></span>Logging out…';setTimeout(function(){location.href='Sign up.html';},900);};
+  document.getElementById('soAll').onclick=function(){if(!confirm('Sign out of every device, including this one?'))return;var b=this;b.disabled=true;sm.textContent='Signed out of 3 devices. Taking you to sign in…';setTimeout(function(){location.href='Sign up.html';},1600);};
+})();
+</script>
+<script src="nav-center.js?v=1"></script>
+<script src="pw-eye.js?v=3"></script>
 </body>
 </html>
