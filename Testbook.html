@@ -472,7 +472,7 @@ function applyMode(){RO=LIVE?!isOwner():ON_PAGES;document.body.classList.toggle(
  $('#modeTxt').textContent=!LIVE?(ON_PAGES?'results unavailable right now':'offline copy · results saved in this browser'):RO?'view only':'signed in · changes save for everyone';}
 function rowToRes(x){return {s:x.status||'',n:x.note||'',img:Array.isArray(x.shots)?x.shots:[],t:Date.parse(x.updated_at)||0,by:x.updated_by||TESTER};}
 let lastPull=0;
-async function pull(){try{const r=await api('/rest/v1/'+TBL+'?select=*');if(!r.ok)throw new Error(r.status);const rows=await r.json();LIVE=true;
+async function pull(){try{const r=await api('/rest/v1/'+TBL+'?select=*&case_id=not.like.OPS-*');if(!r.ok)throw new Error(r.status);const rows=await r.json();LIVE=true;
   const remote={};rows.forEach(x=>remote[x.case_id]=rowToRes(x));
   if(isOwner()){Object.keys(remote).forEach(id=>{if(pend.has(id))return;const a=remote[id],b=store.r[id];if(!b||(a.t||0)>=(b.t||0))store.r[id]=a;});
    Object.keys(store.r).forEach(id=>{if(!remote[id]&&!pend.has(id)&&lastPull)delete store.r[id];});try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
