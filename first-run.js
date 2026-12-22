@@ -1,5 +1,5 @@
 /* First-run dashboard: guided path for new users (Candidate & Company).
-   Tweak "Dashboard state": Account = Active (default) | New user; New-user progress = Step 1–4 | All done.
+   Tweak "Dashboard state": Account = Active (default) | New user; New-user progress = Step 1–3 | All done.
    Preview on any device with #new-user (or #new-user-2 … #new-user-done) in the URL. */
 (function(){
 var main=document.querySelector('main.db');if(!main)return;
@@ -34,12 +34,7 @@ var STEPS=SIDE==='candidate'?[
   title:'Your first win starts with one brief',
   lede:'Pick a short, paid challenge that fits your stack. Bounties pay for solving the problem; hiring challenges can end in an offer.',
   list:[['Read the brief','Scope, rules and the reward'],['Build and submit','Code plus a short tradeoff note'],['Track it here','Deadlines show up in Next 8 days']],
-  cta:'Browse challenges',href:'Candidate - Webapp copy.html',unlock:'Your pipeline and Next 8 days'},
- {k:'Get scored & climb',s:'After you submit',art:'assets/purse.webp',
-  title:'Get scored and climb the leaderboard',
-  lede:'Every submission is scored with reasons. Strong work moves you up the leaderboard, into AI interviews and toward a payout.',
-  list:[['AI score with feedback','What worked, what to tighten'],['Leaderboard rank','Bronze → Gold → Platinum'],['Payouts to Stripe','Connect once in Settings']],
-  cta:'See how scoring works',href:'Candidate - Help.html',unlock:'AI briefing, score trend and earnings'}
+  cta:'Browse challenges',href:'Candidate - Webapp copy.html',unlock:'Your pipeline and Next 8 days'}
 ]:[
  {k:'Set up your company',s:'Done at sign-up',art:'assets/gladiator-helmet.webp',
   title:'Your company is in the arena',
@@ -55,18 +50,14 @@ var STEPS=SIDE==='candidate'?[
   title:'See the work before the interview',
   lede:'Submissions arrive scored with reasons. Shortlist, run AI interviews and compare finalists side by side, all in one pipeline.',
   list:[['Scored submissions','Reasons, not just a number'],['AI interviews','Auto-scheduled for the top scorers'],['Compare finalists','Side by side, with the tradeoffs']],
-  cta:'Open Challenges & Jobs',href:'Company - Challenges.html',unlock:'AI briefing and top matches'},
- {k:'Hire & release the reward',s:'When you decide',art:'assets/olive-leaves.webp',
-  title:'Pick a winner and pay in one click',
-  lede:'Release the reward from escrow to the winner. For hiring challenges, first place is paid as a signing bonus to your new hire.',
-  list:[['Release from escrow','Instant, with a receipt'],['Rate the experience','Builds your employer score'],['Run the next one','Reuse the brief in a click']],
-  cta:'Go to Funds',href:'Company - Funds Escrow.html',unlock:'Employer score and payout history'}
+  cta:'Open Challenges & Jobs',href:'Company - Challenges.html',unlock:'AI briefing and top matches'}
 ];
+var N=STEPS.length;
 
 /* Faded previews of the real dashboard widgets and the step that unlocks each */
 var GHOST=SIDE==='candidate'?[
- {t:'AI briefing',u:4,v:'brief'},{t:'Next 8 days',u:3,v:'cal'},{t:'Your pipeline',u:3,v:'bars'},
- {t:'AI score trend',u:4,v:'line'},{t:'Leaderboard rank',u:2,v:'num',n:'#—'},{t:'Earned in 2026',u:4,v:'num',n:'$—'}
+ {t:'AI briefing',u:3,v:'brief'},{t:'Next 8 days',u:3,v:'cal'},{t:'Your pipeline',u:3,v:'bars'},
+ {t:'AI score trend',u:3,v:'line'},{t:'Leaderboard rank',u:2,v:'num',n:'#—'},{t:'Earned in 2026',u:3,v:'num',n:'$—'}
 ]:[
  {t:'AI briefing',u:3,v:'brief'},{t:'Next 8 days',u:2,v:'cal'},{t:'Hiring pipeline',u:2,v:'bars'},
  {t:'Applications per week',u:2,v:'line'},{t:'Top matches',u:3,v:'faces'},{t:'In escrow',u:2,v:'num',n:'$—'}
@@ -118,7 +109,7 @@ var css=''
 +'@keyframes frFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}@keyframes frSpin{to{transform:rotate(360deg)}}'
 +'.fr-swap{animation:frIn .45s cubic-bezier(.2,.7,.3,1) both}@keyframes frIn{from{opacity:0;transform:translateY(8px)}}'
 /* path */
-+'.fr-path{position:relative;list-style:none;margin:0;padding:22px 26px 20px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow-card)}'
++'.fr-path{position:relative;list-style:none;margin:0;padding:22px 26px 20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:var(--shadow-card)}'
 +'.fr-path li{position:relative;display:flex;justify-content:center}'
 +'.fr-path li:before{content:"";position:absolute;top:19px;left:calc(-50% + 26px);right:calc(50% + 26px);height:2px;background:repeating-linear-gradient(90deg,#d6d5d0 0 6px,transparent 6px 12px)}'
 +'.fr-path li:first-child:before{display:none}'
@@ -232,7 +223,7 @@ var h1=main.querySelector('.db-h1'),dateP=main.querySelector('.db-date'),h1Orig=
 var preview=null;
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function cur(){var v=root.getAttribute('data-tw-firstrun-step')||'1';return v==='done'?5:Math.max(1,Math.min(4,+v||1));}
+function cur(){var v=root.getAttribute('data-tw-firstrun-step')||'1';return v==='done'?N+1:Math.max(1,Math.min(N,+v||1));}
 function ghostViz(g){switch(g.v){
  case 'brief':return '<div class="viz viz-brief"><i></i><i></i><i></i></div>';
  case 'cal':return '<div class="viz viz-cal"><i></i><i></i><i></i><i></i></div>';
@@ -241,14 +232,14 @@ function ghostViz(g){switch(g.v){
  case 'faces':return '<div class="viz viz-faces"><i></i><i></i><i></i><i></i></div>';
  default:return '<div class="viz viz-num">'+esc(g.n)+'</div>';}}
 
-function art(src,c){var pct=c>4?1:(c-1)/4,R=180,L=2*Math.PI*R,a=-Math.PI/2+pct*2*Math.PI,kx=200+R*Math.cos(a),ky=200+R*Math.sin(a),dn=c>4;
+function art(src,c){var pct=c>N?1:(c-1)/N,R=180,L=2*Math.PI*R,a=-Math.PI/2+pct*2*Math.PI,kx=200+R*Math.cos(a),ky=200+R*Math.sin(a),dn=c>N;
  return '<div class="fr-art" aria-hidden="true"><svg class="fr-ring'+(dn?' done':'')+'" viewBox="0 0 400 400"><circle class="tr" cx="200" cy="200" r="'+R+'"/><circle class="pr" cx="200" cy="200" r="'+R+'" transform="rotate(-90 200 200)" stroke-dasharray="'+L.toFixed(1)+'" stroke-dashoffset="'+(L*(1-pct)).toFixed(1)+'"/>'+(pct>0&&pct<1?'<circle class="kn" cx="'+kx.toFixed(1)+'" cy="'+ky.toFixed(1)+'" r="7"/>':'')+'</svg><img src="'+src+'" alt=""><span class="fr-badge'+(dn?' done':'')+'">'+(dn?'Path complete':Math.round(pct*100)+'% of the way to your first '+(SIDE==='candidate'?'win':'hire'))+'</span></div>';}
 function render(){lastKey=(root.getAttribute('data-tw-firstrun-state')==='new')+'|'+cur()+'|'+preview;
- var c=cur(),done=c>4,show=preview||Math.min(c,4),S=STEPS[show-1],isDone=done||show<c,locked=!done&&show>c;
- var kick=done?'<span class="fr-kicker done">'+IC.check+'All four steps done</span>':isDone?'<span class="fr-kicker done">'+IC.check+'Step '+show+' · Done</span>':locked?'<span class="fr-kicker">'+IC.lock+'Step '+show+' · Unlocks after step '+(show-1)+'</span>':'<span class="fr-kicker">'+IC.clock+'Step '+show+' of 4 · '+esc(S.s)+'</span>';
+ var c=cur(),done=c>N,show=preview||Math.min(c,N),S=STEPS[show-1],isDone=done||show<c,locked=!done&&show>c;
+ var kick=done?'<span class="fr-kicker done">'+IC.check+'All three steps done</span>':isDone?'<span class="fr-kicker done">'+IC.check+'Step '+show+' · Done</span>':locked?'<span class="fr-kicker">'+IC.lock+'Step '+show+' · Unlocks after step '+(show-1)+'</span>':'<span class="fr-kicker">'+IC.clock+'Step '+show+' of '+N+' · '+esc(S.s)+'</span>';
  var hero;
  if(done&&!preview){
-  hero='<div class="fr-hero is-done fr-swap"><div class="fr-copy">'+kick+'<h2 class="fr-title">You’re battle‑ready, '+esc(NAME)+'</h2><p class="fr-lede">'+(SIDE==='candidate'?'Your profile, assessment and first submission are in. From here your dashboard fills with live deadlines, scores and payouts.':'Your first challenge has run end to end. From here your dashboard fills with live submissions, finalists and escrow.')+'</p>'
+  hero='<div class="fr-hero is-done fr-swap"><div class="fr-copy">'+kick+'<h2 class="fr-title">You’re battle‑ready, '+esc(NAME)+'</h2><p class="fr-lede">'+(SIDE==='candidate'?'Your profile, assessment and first submission are in. From here your dashboard fills with live deadlines, scores and payouts.':'Your company is set up, your first challenge is live and matches are coming in. From here your dashboard fills with live submissions, finalists and escrow.')+'</p>'
    +'<ul class="fr-list">'+STEPS.map(function(x){return '<li><i>'+IC.check+'</i><div><b>'+esc(x.k)+'</b><span>'+esc(x.unlock)+'</span></div></li>';}).join('')+'</ul>'
    +'<div class="fr-ctas"><button type="button" class="fr-go" data-act="full">Show my full dashboard'+IC.arrow+'</button></div></div>'+art('assets/olive-leaves.webp',c)+'</div>';
  }else{
@@ -256,8 +247,7 @@ function render(){lastKey=(root.getAttribute('data-tw-firstrun-state')==='new')+
    +'<ul class="fr-list">'+S.list.map(function(x,i){return '<li><i>'+(isDone?IC.check:(i+1))+'</i><div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div></li>';}).join('')+'</ul>'
    +'<div class="fr-unlock">'+IC.spark+'<span>Unlocks: <b>'+esc(S.unlock)+'</b></span></div>'
    +'<div class="fr-ctas"><a class="fr-go'+(isDone||locked?' ghost':'')+'" href="'+encodeURI(S.href)+'">'+(isDone?'Review':locked?'Preview':'')+(isDone||locked?' — ':'')+esc(S.cta)+IC.arrow+'</a>'
-   +(!isDone&&!locked?'<button type="button" class="fr-mark" data-act="mark">I’ve done this</button>':'')
-   +(preview&&preview!==Math.min(c,4)?'<button type="button" class="fr-mark" data-act="back">Back to your current step</button>':'')+'</div></div>'
+   +(preview&&preview!==Math.min(c,N)?'<button type="button" class="fr-mark" data-act="back">Back to your current step</button>':'')+'</div></div>'
    +art(S.art,c)+'</div>';
  }
  var path='<ol class="fr-path" aria-label="Your first steps">'+STEPS.map(function(x,i){var n=i+1,state=n<c?'done':n===c?'cur':'lock';
@@ -272,16 +262,16 @@ function render(){lastKey=(root.getAttribute('data-tw-firstrun-state')==='new')+
     +(c<2?'<p class="fr-note">'+IC.spark+'<span>Finish your profile and these turn into personal match scores.</span></p>':'')+'</div></aside>'
   :'<aside class="fr-card fr-new"><div class="fr-h"><h3>Create your first challenge</h3></div><p class="fr-sub">Share a real problem your team is working on, and Vesta turns it into a scoped, paid challenge.</p><ol class="fr-flow" aria-label="How a new challenge works"><li><span class="i">'+IC.chat+'</span><b>Describe the problem</b><em>In your own words</em></li><li><span class="i">'+IC.spark+'</span><b>Vesta drafts it</b><em>Brief, rules and scoring</em></li><li><span class="i">'+IC.send+'</span><b>Publish as a job, bounty or hiring challenge</b><em>Challenges add a timeline and reward</em></li></ol><a class="fr-go fr-new-go" href="Company - Challenges.html#new">New challenge'+IC.arrow+'</a></aside>';
  var live='<div class="fr-live"><div class="fr-avs">'+AV.map(function(a){return '<img src="assets/av/'+a+'.jpg" alt="">';}).join('')+'</div><p><span class="dotlive"></span>'+(SIDE==='candidate'?'<b>417 gladiators</b> are competing this week · <b>$48,200</b> paid out this month':'<b>62 engineers</b> on theColosseum match NimbusLab’s stack · <b>417</b> are competing this week')+'</p><a href="'+(SIDE==='candidate'?'Candidate':'Company')+' - Help.html#vesta">'+IC.chat+'Questions? Ask Vesta</a></div>';
- wrap.innerHTML=hero+path+(preview&&preview!==Math.min(c,4)?'':'')+'<div class="fr-grid">'+ghosts+side+'</div>'+live;
+ wrap.innerHTML=hero+path+(preview&&preview!==Math.min(c,N)?'':'')+'<div class="fr-grid">'+ghosts+side+'</div>'+live;
 }
-function setGreeting(on){if(!h1)return;if(on){h1.innerHTML='Welcome to the arena, '+esc(NAME);if(dateP)dateP.textContent=SIDE==='candidate'?'Four steps to your first win. Most people finish in a day.':'Four steps to your first hire through a challenge.';}else{h1.innerHTML=h1Orig;if(dateP)dateP.textContent=dateOrig;}}
+function setGreeting(on){if(!h1)return;if(on){h1.innerHTML='Welcome to the arena, '+esc(NAME);if(dateP)dateP.textContent=SIDE==='candidate'?'Three steps to your first win. Most people finish in a day.':'Three steps to your first hire through a challenge.';}else{h1.innerHTML=h1Orig;if(dateP)dateP.textContent=dateOrig;}}
 var lastKey='';
 function sync(force){var on=root.getAttribute('data-tw-firstrun-state')==='new';root.setAttribute('data-fr',on?'new':'active');setGreeting(on);var k=on+'|'+cur()+'|'+preview;if(on&&(force||k!==lastKey))render();lastKey=on?k:'';}
 
 wrap.addEventListener('click',function(e){
- var n=e.target.closest('.fr-node');if(n){var i=+n.getAttribute('data-i'),c=cur();preview=(i===Math.min(c,4)&&c<=4)?null:i;render();var f=wrap.querySelector('.fr-node[data-i="'+i+'"]');if(f)f.focus({preventScroll:true});if(matchMedia('(max-width:640px)').matches){var hh=wrap.querySelector('.fr-hero');if(hh){var r=hh.getBoundingClientRect();if(r.top<64||r.top>innerHeight*.6)window.scrollTo({top:scrollY+r.top-140,behavior:'smooth'});}}return;}
+ var n=e.target.closest('.fr-node');if(n){var i=+n.getAttribute('data-i'),c=cur();preview=(i===Math.min(c,N)&&c<=N)?null:i;render();var f=wrap.querySelector('.fr-node[data-i="'+i+'"]');if(f)f.focus({preventScroll:true});if(matchMedia('(max-width:640px)').matches){var hh=wrap.querySelector('.fr-hero');if(hh){var r=hh.getBoundingClientRect();if(r.top<64||r.top>innerHeight*.6)window.scrollTo({top:scrollY+r.top-140,behavior:'smooth'});}}return;}
  var a=e.target.closest('[data-act]');if(!a)return;var act=a.getAttribute('data-act');
- if(act==='mark'){var nx=cur()+1;preview=null;if(hm){hm=nx>4?['','done']:['',String(nx)];}window.TCTweaks?TCTweaks.set('firstrun','step',nx>4?'done':String(nx)):(root.setAttribute('data-tw-firstrun-step',nx>4?'done':String(nx)),render());window.scrollTo({top:0,behavior:'smooth'});}
+ if(act==='mark'){var nx=cur()+1;preview=null;if(hm){hm=nx>N?['','done']:['',String(nx)];}window.TCTweaks?TCTweaks.set('firstrun','step',nx>N?'done':String(nx)):(root.setAttribute('data-tw-firstrun-step',nx>N?'done':String(nx)),render());window.scrollTo({top:0,behavior:'smooth'});}
  else if(act==='back'){preview=null;render();}
  else if(act==='full'){preview=null;if(hm){hm=null;try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}window.TCTweaks?TCTweaks.set('firstrun','state','active'):(root.setAttribute('data-tw-firstrun-state','active'),sync());}});
 wrap.addEventListener('submit',function(e){var f=e.target.closest('[data-act="ask"]');if(!f)return;e.preventDefault();var v=f.querySelector('input').value.trim();try{if(v)sessionStorage.setItem('tc-first-brief',v);}catch(x){}location.href='Company - Challenges.html';});
@@ -291,7 +281,7 @@ var hm=location.hash.match(/^#new-user(?:-(\d|done))?$/);
 var defStep='1';
 if(window.TCTweaks)TCTweaks.register({id:'firstrun',title:'Dashboard state',controls:[
  {key:'state',label:'Account',def:'new',options:[['active','Active account'],['new','New user (first run)']]},
- {key:'step',label:'New-user progress',def:defStep,options:[['1','Step 1'],['2','Step 2'],['3','Step 3'],['4','Step 4'],['done','All steps done']]}
+ {key:'step',label:'New-user progress',def:defStep,options:[['1','Step 1'],['2','Step 2'],['3','Step 3'],['done','All steps done']]}
 ],apply:function(){if(hm)force();preview=null;sync();}});
 function force(){root.setAttribute('data-tw-firstrun-state','new');root.setAttribute('data-tw-firstrun-step',hm[1]||defStep);}
 if(hm){force();document.addEventListener('click',function(e){if(hm&&e.target.closest&&e.target.closest('.tw-panel')){hm=null;try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}},true);}
