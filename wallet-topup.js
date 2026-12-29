@@ -41,6 +41,7 @@ var CSS=`
 .wt-act{display:flex;align-items:center;gap:10px;margin:22px 0 0}
 .wt-btn{flex:1;font-family:inherit;font-size:13.5px;font-weight:700;color:#fff;background:var(--ink2);border:0;border-radius:999px;padding:13px 20px;cursor:pointer;transition:background .15s}
 .wt-btn:hover{background:var(--blue)}
+.wt-btn[disabled]{opacity:.45;cursor:default;background:var(--ink2)}
 .wt-line{font-family:inherit;font-size:13px;font-weight:600;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;transition:border-color .15s,color .15s;flex:none}
 .wt-line:hover{border-color:var(--ink2);color:var(--blue)}
 .wt-ok{text-align:center;padding:8px 0 0}
@@ -88,12 +89,13 @@ function tween(v,to){var from=v.__n==null?to:v.__n;if(v.__raf)cancelAnimationFra
 function syncBal(){document.querySelectorAll('.ch-split').forEach(function(sp){var v=sp.querySelector('.ch-split-wal .v');if(!v)return;var to=wallet-splitSum(sp);if(v.__to===to&&!v.__raf&&v.textContent===fmt(to))return;if(v.__to!==to||v.textContent!==fmt(v.__n==null?to:v.__n))tween(v,to);});}
 document.addEventListener('input',function(e){if(e.target.closest&&e.target.closest('.ch-split-in'))syncBal();},true);
 document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.wt-set');if(!b)return;e.preventDefault();e.stopPropagation();var rw=b.closest('.ch-reward');if(!rw)return;if(document.activeElement&&rw.contains(document.activeElement))document.activeElement.blur();rw.classList.remove('split-open','rw-need');var a=rw.querySelector('.rw-ask');if(a)a.remove();rw.classList.add('rw-closed');rw.addEventListener('mouseleave',function f(){rw.classList.remove('rw-closed');rw.removeEventListener('mouseleave',f);});},true);
+if(window.TCStripe){TCStripe.bind(md,function(){if(topUp.sync)topUp.sync();},function(v){if(topUp.amt)topUp.amt(v);});TCStripe.on(function(){if(topUp.sync&&mb.classList.contains('on'))topUp.sync();});}
 function topUp(){
   open('<h3>Add funds to wallet</h3><p class="wt-sub">Wallet funds sit outside escrow. Use them to fund challenges instantly without a card charge each time.</p>'
     +'<span class="wt-lbl">Add amount</span><div class="wt-amt"><i>$</i><input id="wtAmt" type="text" value="2,000" inputmode="numeric" /></div>'
     +'<div class="wt-sum"><div><span>Current balance</span><b>'+money(wallet)+'</b></div><div class="tot"><span>New balance</span><b id="wtNew">'+money(wallet+2000)+'</b></div></div>'
     +'<span class="wt-lbl" style="margin:20px 0 7px">Funding method</span>'
-    +'<div class="wt-pm"><span class="wt-pm-ic">VISA</span><span class="wt-pm-id"><b>Visa ···· 4242</b><span>NimbusLab GmbH · exp 09/28</span></span><button class="wt-line" type="button">Change</button></div>'
+    +(window.TCStripe?'<div id="wtPmBox">'+TCStripe.pmHTML(true)+'</div><div id="wtGate"></div>':'<div class="wt-pm"><span class="wt-pm-ic">VISA</span><span class="wt-pm-id"><b>Visa ···· 4242</b><span>NimbusLab GmbH · exp 09/28</span></span><button class="wt-line" type="button">Change</button></div>')
     +'<span class="wt-lbl" style="margin:20px 0 7px">Escrow terms</span>'
     +'<div class="wt-terms"><p>Platform fee is 5% of the reward, charged when you fund. It is refunded in full if a challenge closes with no qualifying submission.</p>'
     +'<p>A confirmed result left unreleased for 14 days is released to the winner automatically.</p>'
@@ -101,9 +103,11 @@ function topUp(){
     +'<div class="wt-act"><button class="wt-btn" type="button" id="wtGo">Add funds</button><button class="wt-line" type="button" id="wtNo">Cancel</button></div>');
   var inp=document.getElementById('wtAmt');
   function amt(){return parseInt(inp.value.replace(/[^0-9]/g,''),10)||0;}
-  inp.oninput=function(){document.getElementById('wtNew').textContent=money(wallet+amt());};
+  function sync(){var a=amt();document.getElementById('wtNew').textContent=money(wallet+a);if(!window.TCStripe)return;var pb=document.getElementById('wtPmBox');if(!pb)return;pb.innerHTML=TCStripe.pmHTML(true);document.getElementById('wtGate').innerHTML=TCStripe.gate(a);document.getElementById('wtGo').disabled=TCStripe.blocked(a);}
+  topUp.sync=sync;topUp.amt=function(v){inp.value=v.toLocaleString('en-US');sync();};
+  inp.oninput=sync;sync();
   document.getElementById('wtNo').onclick=close;
-  document.getElementById('wtGo').onclick=function(){var a=amt();if(!a){inp.focus();return;}wallet+=a;syncBal();
+  document.getElementById('wtGo').onclick=function(){var a=amt();if(!a){inp.focus();return;}if(window.TCStripe){if(TCStripe.blocked(a))return;TCStripe.charged(a);}topUp.sync=null;wallet+=a;syncBal();
     open('<div class="wt-ok"><div class="wt-ok-ic"><svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7"/></svg></div><h3 style="padding:0">'+money(a)+' added</h3><p class="wt-sub" style="margin:8px 0 0">Your wallet balance is now '+money(wallet)+'.</p><div class="wt-act" style="justify-content:center"><button class="wt-btn" type="button" id="wtOk" style="flex:none;padding:13px 34px">Done</button></div></div>');
     document.getElementById('wtOk').onclick=close;};
 }

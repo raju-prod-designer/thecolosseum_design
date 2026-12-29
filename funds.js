@@ -14,7 +14,9 @@ var ESC=[
   {t:'Cut p99 latency on the scheduler',s:'Bounty · 38 attempts, 9 cleared the bar',a:1500,k:'Bounty reward',st:3,fd:'06 Feb 2026',
    v:'Winner confirmed, awaiting release',win:{n:'Nikita Babych',r:'Submission #31 · cleared the bar by 54%'}},
   {t:'Idempotent job queue under retries',s:'Hiring challenge · 63 submissions, 41 scored',a:1200,k:'3 finalist stipends',st:2,fd:'12 Mar 2026',
-   v:'In judging · closes in 3 days'},
+   v:'In judging · closes in 3 days',cb:1},
+  {t:'Exactly-once delivery for the billing queue',s:'Bounty · 22 submissions · 1st place Marcus Vela',a:1800,k:'Bounty reward',st:3,fd:'20 Nov 2026',
+   v:'In dispute · under review',dis:'D-322'},
   {t:'Backfill 10× ingestion without downtime',s:'Hiring challenge · 24 submissions in',a:800,k:'2 finalist stipends',st:1,fd:'18 Mar 2026',
    v:'Collecting submissions · 9 days left'}
 ];
@@ -25,11 +27,16 @@ var HIST=[
   {t:'Shard a write-heavy Postgres table',d:'Bounty · Jan 2026',w:'Priya Nair',wn:'Bounty paid in full',a:1500,s:'Released'},
   {t:'Write-ahead log with crash-safe recovery',d:'Bounty · Nov 2025',w:'Dieter Brandt',wn:'Bounty paid in full',a:750,s:'Released'},
   {t:'Leader election under network partition',d:'Bounty · Sep 2025',w:'Samuel Okoye',wn:'Split with Laura Bianchi',a:600,s:'Released'},
+  {t:'Search ranking for the job board',d:'Dispute D-311 · Nov 2026',w:'Diego Ramos',wn:'Dispute decided · split 60 / 40',a:1000,s:'Split',dis:'D-311'},
+  {t:'Schema migration without downtime',d:'Dispute D-305 · Nov 2026',w:'',wn:'Dispute decided · returned to you',a:600,s:'Returned',dis:'D-305'},
   {t:'API that degrades under partial outage',d:'Bounty · Jul 2025',w:'',wn:'No qualifying entry',a:1000,s:'Refunded'}
 ];
 
 var LED=[
+  ['Dispute decided · Search ranking','28 Nov 2026 · 60% to Diego Ramos, 40% back to wallet',400,'pos'],
+  ['Dispute decided · Schema migration','12 Nov 2026 · reward returned to wallet',600,'pos'],
   ['Release · Rate limiter round','28 Apr 2026 · to Mei Chen',-1200,'neg'],
+  ['Chargeback · Idempotent job queue','20 Mar 2026 · Visa ···· 4242 · payouts on this challenge paused',1296,'neu'],
   ['Escrow hold · Backfill 10× ingestion','18 Mar 2026 · Wallet',-840,'neg'],
   ['Escrow hold · Idempotent job queue','12 Mar 2026 · Visa ···· 4242',-1296,'neg'],
   ['Wallet top-up','02 Mar 2026 · Visa ···· 4242',3000,'pos'],
@@ -40,7 +47,10 @@ var LED=[
   ['Release · Leader election','30 Sep 2025 · split, Samuel Okoye and Laura Bianchi',-600,'neg'],
   ['Wallet top-up','02 Sep 2025 · Visa ···· 4242',2500,'pos'],
   ['Escrow hold · Leader election','12 Aug 2025 · Wallet',-630,'neg'],
-  ['Refund · Graceful degradation','14 Jul 2025 · no qualifying entry',1000,'pos'],
+  ['Chargeback won · Write-ahead log','04 Aug 2025 · bank sided with you, credited to wallet',788,'pos'],
+  ['Refund failed · Graceful degradation','21 Jul 2025 · bank sent the card refund back, credited to wallet',1000,'pos'],
+  ['Chargeback · Write-ahead log','16 Jul 2025 · Visa ···· 4242 · payouts on this challenge paused',788,'neu'],
+  ['Refund · Graceful degradation','14 Jul 2025 · no qualifying entry, to Visa ···· 4242',1000,'pos'],
   ['Platform fee refund · Graceful degradation','14 Jul 2025 · 5% fee returned',50,'pos'],
   ['Escrow hold · Write-ahead log','26 Jun 2025 · Visa ···· 4242',-788,'neg'],
   ['Release · Rate limiter stipend','19 Jun 2025 · to Aisha Bello',-300,'neg'],
@@ -123,8 +133,8 @@ function rows(){
       return '<div class="bf-row"><span class="bf-rk">'+(++n)+'</span>'
         +'<span class="bf-who"><span class="nm"><b>'+esc(x.t)+'</b><em>'+esc(x.s)+' · funded '+esc(x.fd)+'</em></span></span>'
         +'<span class="bf-amt">'+money(x.a)+'<em>'+esc(x.k)+'</em></span>'
-        +'<span class="bf-verd'+(x.win?' ok':'')+'">'+esc(x.v)+'</span>'
-        +'<span class="bf-act">'+(x.win?'<button class="bf-btn" type="button" data-rel="'+k+'">Release funds</button>':'<button class="bf-btn line" type="button" data-cancel="'+k+'">Cancel &amp; refund</button>')+'</span></div>';
+        +'<span class="bf-verd'+(x.win?' ok':'')+'">'+disVerd(x)+(x.cb?'<span class="bf-paused">Payouts paused · chargeback</span>':'')+'</span>'
+        +'<span class="bf-act">'+(x.dis?disAct(x):x.cb?'<button class="bf-btn line" type="button" disabled title="Payouts are paused while the chargeback is open">Paused</button>':x.win?'<button class="bf-btn" type="button" data-rel="'+k+'">Release funds</button>':'<button class="bf-btn line" type="button" data-cancel="'+k+'">Cancel &amp; refund</button>')+'</span></div>';
     }).join('')||empty('Nothing in escrow right now.');
   }else if(i===2){
     head=['#','Winner','Reward','Confirmed result',''];
@@ -144,11 +154,19 @@ function rows(){
         +'<span class="bf-who">'+(x.w?'<img src="'+av(x.w)+'" alt="" />':'')+'<span class="nm"><b>'+esc(x.w||'No winner')+'</b><em>'+esc(x.wn)+'</em></span></span>'
         +'<span class="bf-amt">'+money(x.a)+'<em>'+esc(x.s)+'</em></span>'
         +'<span class="bf-verd dim">'+esc(x.t)+'<br>'+esc(x.d)+'</span>'
-        +'<span class="bf-act"><button class="bf-btn line" type="button" data-rcpt="'+k+'">Receipt</button></span></div>';
+        +'<span class="bf-act">'+(x.dis?'<a class="bf-btn line" href="Company - Disputes.html#'+x.dis+'">View decision</a>':'<button class="bf-btn line" type="button" data-rcpt="'+k+'">Receipt</button>')+'</span></div>';
     }).join('');
   }
   return '<div class="bf-list"><div class="bf-row head">'+head.map(function(c){return '<span>'+esc(c)+'</span>';}).join('')+'</div>'+out+'</div>';
 }
+function disQ(x){if(!x.dis||!window.TCDisputes)return null;var d=TCDisputes.get(x.dis);if(!d||!TCDisputes.visible(d,'company'))return null;return {d:d,q:TCDisputes.qsFor(d,'company').filter(function(q){return !q.replies.length;})[0]};}
+function disVerd(x){var r=disQ(x);if(!r)return esc(x.v);if(r.d.status==='resolved')return '<b>'+esc(TCDisputes.outcomeLabel(r.d,'company'))+'</b>';
+  if(r.q)return '<span class="bf-dq">Question from theColosseum</span><span class="bf-dsub">Reply by '+new Date(TCDisputes.replyBy(r.q)).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+esc(x.dis)+'</span>';
+  return 'In dispute · under review<span class="bf-dsub">Your reply is with theColosseum · '+esc(x.dis)+'</span>';}
+function disAct(x){var r=disQ(x);if(!r)return '<span class="bf-dsub">Under review</span>';return '<a class="bf-btn'+(r.q?'':' line')+'" href="Company - Disputes.html#'+x.dis+'">'+(r.q?'Reply':r.d.status==='resolved'?'View decision':'View dispute')+'</a>';}
+function disSignal(){var el=$('disSig');if(!el||!window.TCDisputes)return;var n=TCDisputes.waiting('company');var L=TCDisputes.mine('company').filter(function(d){return d.status!=='resolved'&&TCDisputes.qsFor(d,'company').some(function(q){return !q.replies.length;});});
+  if(!n){el.hidden=true;el.innerHTML='';return;}el.hidden=false;var d=L[0],q=TCDisputes.qsFor(d,'company').filter(function(q){return !q.replies.length;})[0];
+  el.innerHTML='<a class="dsig" href="Company - Disputes.html'+(L.length===1?'#'+d.id:'')+'"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.3-2.5 3.9"/><path d="M12 17.2h.01"/></svg></span><span class="tx"><b>'+n+' question'+(n>1?'s':'')+' from theColosseum waiting on you</b><span>About '+(L.length>1?L.length+' disputes':esc(d.kind==='review'?'a reported review':d.chal))+' · reply by '+new Date(TCDisputes.replyBy(q)).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</span></span><span class="go">Reply<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';}
 function empty(m){return '<div class="bf-row" style="grid-template-columns:1fr"><span class="bf-verd dim">'+esc(m)+'</span></div>';}
 
 window.__funds={stages:function(){return stages();},cur:function(){return stage;},go:function(n){goStage(n);},busy:function(){return swapping;}};
@@ -212,12 +230,17 @@ function ledger(){var el=$('fhList');if(!el)return;var n=$('fhN');if(n)n.textCon
   var pager=pages>1?'<div class="fh-pg"><span>Showing '+(from+1)+'\u2013'+(from+slice.length)+' of '+LED.length+'</span><div class="fh-pgb"><button type="button" class="fh-pb" data-fhp="'+(fhPage-1)+'"'+(fhPage?'':' disabled')+' aria-label="Previous page"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>'+Array.from({length:pages},function(_,i){return '<button type="button" class="fh-pb'+(i===fhPage?' on':'')+'" data-fhp="'+i+'">'+(i+1)+'</button>';}).join('')+'<button type="button" class="fh-pb" data-fhp="'+(fhPage+1)+'"'+(fhPage<pages-1?'':' disabled')+' aria-label="Next page"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button></div></div>':'';
   el.innerHTML='<div class="bf-list fh-list"><div class="bf-row fh-row head"><span>Date</span><span>Transaction</span><span>Type</span><span style="text-align:right">Amount</span></div>'+slice.map(function(r){
     var p=r[0].split(' · '),typ=p[0],ttl=p.slice(1).join(' · ')||'Wallet balance',m=r[1].split(' · '),dt=m[0],via=m.slice(1).join(' · ');
-    var cls=/Release/.test(typ)?'rel':/refund/i.test(typ)?'ref':/top-up/i.test(typ)?'top':'hold';
-    return '<div class="bf-row fh-row"><span class="fh-dt">'+esc(dt)+'</span><span class="bf-who"><span class="nm"><b>'+esc(ttl)+'</b><em>'+esc(via)+'</em></span></span><span><span class="fh-tag '+cls+'">'+esc(typ)+'</span></span><span class="fh-amt '+r[3]+'">'+(r[2]>0?'+':'\u2212')+money(Math.abs(r[2]))+'</span></div>';}).join('')+pager+'</div>';}
+    var cls=TAG[typ]||(/Release/.test(typ)?'rel':/refund/i.test(typ)?'ref':/top-up/i.test(typ)?'top':'hold'),tip=TIP[typ]?' title="'+esc(TIP[typ])+'"':'';
+    var tag='<span class="fh-tag '+cls+'"'+tip+'>'+esc(typ)+'</span>';
+    var amt=r[3]==='neu'?money(Math.abs(r[2])):(r[2]>0?'+':'\u2212')+money(Math.abs(r[2]));
+    return '<div class="bf-row fh-row'+(TAG[typ]?' fh-'+cls:'')+'"><span class="fh-dt">'+esc(dt)+'</span><span class="bf-who"><span class="nm"><b>'+esc(ttl)+'</b><em>'+esc(via)+'</em>'+(TAG[typ]?'<span class="fh-mtag">'+tag+'</span>':'')+'</span></span><span>'+tag+'</span><span class="fh-amt '+r[3]+'">'+amt+(r[3]==='neu'?'<em>disputed</em>':'')+'</span></div>';}).join('')+pager+'</div>';}
+var TAG={'Refund failed':'rfail','Chargeback':'cb','Chargeback won':'cbw','Dispute decided':'dis'};
+var TIP={'Refund failed':'A card refund the bank sent back. We added it to your wallet balance instead.','Chargeback':'Your bank reversed this card payment. Payouts on that challenge are paused until it\u2019s settled.','Chargeback won':'The bank closed the chargeback in your favour. The amount is credited back.','Dispute decided':'theColosseum decided a dispute you opened. Open the Released tab to read the reasoning.'};
 
 /* ---- modals ---- */
 var mb=$('mb'),mdBody=$('mdBody');
-function close(){mb.classList.remove('on');}
+function close(){mb.classList.remove('on');topUpModal.sync=null;}
+TCStripe.bind(mdBody,function(){if(topUpModal.sync)topUpModal.sync();},function(v){var i=$('tAmt');if(i){i.value=v.toLocaleString('en-US');if(topUpModal.sync)topUpModal.sync();}});
 mb.addEventListener('click',function(e){if(e.target===mb)close();});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
 function open(html){
@@ -237,7 +260,7 @@ function fundModal(i){
     return '<div class="split"><div><span>Reward into escrow</span><b>'+money(a)+'</b></div>'
       +'<div><span>theColosseum fee (5%)</span><b>'+money(fee)+'</b></div>'
       +'<div><span>Wallet balance applied</span><b>\u2212'+money(w)+'</b></div>'
-      +'<div class="tot"><span>Charged to Visa ···· 4242</span><b>'+money(Math.max(0,a+fee-w))+'</b></div></div>';
+      +'<div class="tot"><span>Charged to '+(TCStripe.cardText()||'card')+'</span><b>'+money(Math.max(0,a+fee-w))+'</b></div></div>'+TCStripe.gate(Math.max(0,a+fee-w));
   }
   open('<h3>Fund this challenge</h3><p class="md-sub">'+esc(x.t)+' · '+esc(x.s)+'</p>'
     +'<span class="fl-lbl">'+esc(x.k)+'</span>'
@@ -249,11 +272,12 @@ function fundModal(i){
   inp.oninput=function(){$('fSplit').innerHTML=split(parseInt(inp.value.replace(/[^0-9]/g,''),10)||0);};
   $('fNo').onclick=close;
   $('fGo').onclick=function(){
-    var v=parseInt(inp.value.replace(/[^0-9]/g,''),10)||0,fee=Math.round(v*0.05);
+    var v=parseInt(inp.value.replace(/[^0-9]/g,''),10)||0,fee=Math.round(v*0.05),onCard=Math.max(0,v+fee-Math.min(wallet,v+fee));
+    if(TCStripe.blocked(onCard))return;TCStripe.charged(onCard);
     wallet=Math.max(0,wallet-Math.min(wallet,v+fee));
     NEED.splice(i,1);
     ESC.push({t:x.t,s:x.s,a:v,k:x.k,st:1,fd:'today',v:'Funded today · can open to candidates'});
-    fhPage=0;LED.unshift(['Escrow hold · '+x.t,'Today · Visa ···· 4242',-(v+fee),'neg']);
+    fhPage=0;LED.unshift(['Escrow hold · '+x.t,'Today · '+(onCard?TCStripe.cardText():'Wallet'),-(v+fee),'neg']);
     if(stage===1)render();else goStage(1);ledger();
     okModal(money(v)+' is in escrow',esc(x.t)+' is funded. Candidates now see the reward as secured, and nothing moves until you confirm the result.');
   };
@@ -313,13 +337,23 @@ function disputeModal(i){
   var x=ESC[i];if(!x||!x.win)return;
   open('<h3>Open a dispute</h3><p class="md-sub">'+esc(x.t)+' · '+esc(x.win.n)+' · '+money(x.a)+'</p>'
     +'<span class="fl-lbl">What does the submission miss?</span>'
-    +'<textarea id="dTx" rows="4" placeholder="Point to the parts of the brief it does not meet" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.55;color:var(--ink2);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical;outline:none;margin-top:7px"></textarea>'
+    +'<textarea id="dTx" rows="4" maxlength="2000" placeholder="Point to the parts of the brief it does not meet" style="width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.55;color:var(--ink2);background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px 14px;resize:vertical;outline:none;margin-top:7px"></textarea><p class="d-cnt" id="dCnt">0 / 2,000</p>'
+    +'<span class="fl-lbl" style="margin:12px 0 7px">Attach files <em style="font-style:normal;font-weight:500;color:var(--t-faint);text-transform:none;letter-spacing:0">Optional</em></span><div id="dFiles"></div><p class="d-err" id="dErr" role="alert"></p>'
     +'<div class="md-note">'+lock+'The reward stays in escrow while theColosseum reviews. Disputes go to review within two business days.</div>'
     +'<div class="md-act"><button class="btn-black" type="button" id="dGo">Submit dispute</button><button class="btn-line" type="button" id="dNo">Cancel</button></div>');
   $('dNo').onclick=close;
+  var df=window.TCFiles?TCFiles.mount($('dFiles')):null,er=$('dErr');
+  $('dTx').oninput=function(){this.style.borderColor='';$('dCnt').textContent=this.value.length.toLocaleString()+' / 2,000';er.textContent='';};
   $('dGo').onclick=function(){
-    var tx=$('dTx');if(!tx.value.trim()){tx.style.borderColor='oklch(0.6 0.13 25)';tx.focus();return;}
-    x.v='In dispute · under review';delete x.win;render();
+    var tx=$('dTx'),v=tx.value.trim(),chk=disputeCheck;
+    if(!v||v.length>2000){tx.style.borderColor='oklch(0.6 0.13 25)';tx.focus();er.textContent='Explain what the submission misses (up to 2,000 characters).';return;}
+    if(chk==='window'){er.textContent='The dispute window has closed. You can dispute a result for 7 days after the winner is confirmed.';return;}
+    if(chk==='many'||(window.TCDisputes&&TCDisputes.opened24()>=5)){er.textContent='You\u2019ve opened 5 disputes in the last 24 hours. Try again tomorrow, or contact support.';return;}
+    if(chk==='signin'){er.innerHTML='For your security, sign in again before opening a dispute. <a href="Sign up.html" style="text-decoration:underline">Sign in</a>';return;}
+    if(df&&df.busy()){er.textContent='Wait for your files to finish checking.';return;}
+    if(df&&df.problems()){er.textContent='Remove the files that failed or were blocked before submitting.';return;}
+    var nd=window.TCDisputes?TCDisputes.open({chal:x.t,cand:x.win.n,amt:x.a,place:'1st',reason:v,files:df?df.names():[]}):null;
+    x.v='In dispute · under review';if(nd)x.dis=nd.id;delete x.win;render();
     okModal('Dispute opened',esc(x.t)+' is under review. The '+money(x.a)+' stays in escrow until it is resolved.');
   };
 }
@@ -330,19 +364,21 @@ function topUpModal(){
     +'<div class="amt-in"><i>$</i><input id="tAmt" type="text" value="2,000" inputmode="numeric" /></div>'
     +'<div class="split"><div><span>Current balance</span><b>'+money(wallet)+'</b></div><div class="tot"><span>New balance</span><b id="tNew">'+money(wallet+2000)+'</b></div></div>'
     +'<span class="fl-lbl" style="margin:20px 0 7px">Funding method</span>'
-    +'<div class="md-pm"><span class="pm-ic">VISA</span><span class="md-pm-id"><b>Visa ···· 4242</b><span>NimbusLab GmbH · exp 09/28</span></span><button class="btn-line" type="button" id="tPm">Change</button></div>'
+    +'<div id="tPmBox">'+TCStripe.pmHTML(true)+'</div><div id="tGate"></div>'
     +'<span class="fl-lbl" style="margin:20px 0 7px">Escrow terms</span>'
     +'<div class="md-terms"><p>Platform fee is 5% of the reward, charged when you fund. It is refunded in full if a challenge closes with no qualifying submission.</p>'
     +'<p>A confirmed result left unreleased for 14 days is released to the winner automatically.</p>'
     +'<p>Disputes pause the release and go to review within two business days.</p></div>'
     +'<div class="md-act"><button class="btn-black" type="button" id="tGo">Add funds</button><button class="btn-line" type="button" id="tNo">Cancel</button></div>');
-  $('tPm').onclick=function(){};
   var inp=$('tAmt');
-  inp.oninput=function(){$('tNew').textContent=money(wallet+(parseInt(inp.value.replace(/[^0-9]/g,''),10)||0));};
+  function amt(){return parseInt(inp.value.replace(/[^0-9]/g,''),10)||0;}
+  function sync(){var v=amt();$('tNew').textContent=money(wallet+v);$('tPmBox').innerHTML=TCStripe.pmHTML(true);$('tGate').innerHTML=TCStripe.gate(v);$('tGo').disabled=!v||TCStripe.blocked(v);}
+  topUpModal.sync=sync;
+  inp.oninput=sync;sync();
   $('tNo').onclick=close;
   $('tGo').onclick=function(){
-    var v=parseInt(inp.value.replace(/[^0-9]/g,''),10)||0;
-    wallet+=v;fhPage=0;LED.unshift(['Wallet top-up','Today · Visa ···· 4242',v,'pos']);
+    var v=amt();if(!v||TCStripe.blocked(v))return;
+    wallet+=v;TCStripe.charged(v);fhPage=0;LED.unshift(['Wallet top-up','Today · '+TCStripe.cardText(),v,'pos']);
     render();ledger();close();
   };
 }
@@ -364,6 +400,14 @@ document.addEventListener('keydown',function(e){
   var a=document.activeElement;if(a&&(a.classList.contains('bf-mini')||a.classList.contains('bf-stat'))){e.preventDefault();a.click();}
 });
 $('topUp').addEventListener('click',topUpModal);
+function stripeUi(){var b=$('cardBtn');if(b)b.querySelector('span').textContent=TCStripe.cardText()||'Add a card';TCStripe.box($('bizBox'));if(topUpModal.sync&&mb.classList.contains('on'))topUpModal.sync();}
+if($('cardBtn'))$('cardBtn').addEventListener('click',function(){TCStripe.cardModal(null,!TCStripe.card());});
+TCStripe.on(stripeUi);stripeUi();
+var disputeCheck='ok';
+if(window.TCDisputes){TCDisputes.on(function(){render();disSignal();});}
+disSignal();
+(function tw(){if(!window.TCTweaks){document.addEventListener('DOMContentLoaded',function(){setTimeout(tw,0);});return;}
+  TCTweaks.register({id:'codis',title:'Disputes (prototype)',controls:[{key:'chk',label:'Open a dispute: server check',def:'ok',options:[['ok','Allowed'],['window','Window closed (7 days)'],['many','Too many today'],['signin','Sign in again']]}],apply:function(st){disputeCheck=st.chk;}});})();
 
 var u=$('appUser'),ub=u.querySelector('.app-user-btn');
 ub.addEventListener('click',function(e){e.stopPropagation();u.classList.toggle('open');});

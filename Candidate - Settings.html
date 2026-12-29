@@ -165,23 +165,7 @@ a:hover{color:var(--blue)}
       </form>
       <div class="st-reset" id="pwReset">We sent a reset link to <b>marcus.vela@gmail.com</b>. It expires in 30 minutes. <button class="st-link" type="button" id="pwResend">Resend</button></div>
     </section>
-    <section class="st-sec st-pay" id="paySec">
-      <div class="st-hrow"><h2 class="st-h">Payouts</h2><span class="st-badge" id="payBadge"><i></i><span>Not connected</span></span></div>
-      <div class="st-empty">
-        <p class="st-p">Connect a Stripe account to receive challenge rewards and bounty payments. When a company pays you, the money is sent to your Stripe account and then to your bank.</p>
-        <div class="st-acts"><button class="st-btn" type="button" id="payConnect">Connect Stripe account</button></div>
-      </div>
-      <div class="st-acct">
-        <p class="st-p">Rewards you earn are sent to this account automatically.</p>
-        <div class="st-grid">
-          <div class="st-kv"><span class="k">Stripe account</span><span class="v">acct_••••4821</span></div>
-          <div class="st-kv"><span class="k">Bank account</span><span class="v">DE •••• 6789</span></div>
-          <div class="st-kv"><span class="k">Payout currency</span><span class="v">EUR</span></div>
-          <div class="st-kv"><span class="k">Payout schedule</span><span class="v">Daily, 2 business days</span></div>
-        </div>
-        <div class="st-acts"><button class="st-btn ghost" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>Open Stripe dashboard</button><button class="st-btn danger" type="button" id="payDisc">Disconnect</button></div>
-      </div>
-    </section>
+    <section class="st-sec st-pay" id="paySec"></section>
     <section class="st-sec st-notif" id="notifSec">
       <button class="st-nhd" type="button" id="notifTog" aria-expanded="false" aria-controls="notifBody">
         <span><h2 class="st-h">Email notifications</h2><p class="st-p">Choose which emails we send you. You’ll still see every update under the bell.</p></span>
@@ -236,17 +220,9 @@ a:hover{color:var(--blue)}
   var rs=document.getElementById('pwReset');
   document.getElementById('pwForgot').addEventListener('click',function(){rs.classList.add('on');});
   document.getElementById('pwResend').addEventListener('click',function(){this.textContent='Sent';this.disabled=true;});
-  var KEY='tc-cand-stripe',sec=document.getElementById('paySec'),badge=document.getElementById('payBadge'),btn=document.getElementById('payConnect');
-  function render(on){sec.classList.toggle('connected',on);badge.classList.toggle('on',on);badge.querySelector('span').textContent=on?'Connected':'Not connected';}
-  render(localStorage.getItem(KEY)==='1');
-  btn.addEventListener('click',function(){
-    btn.disabled=true;btn.innerHTML='<span class="st-spin"></span>Redirecting to Stripe…';
-    setTimeout(function(){localStorage.setItem(KEY,'1');render(true);btn.disabled=false;btn.textContent='Connect Stripe account';},1400);
-  });
-  document.getElementById('payDisc').addEventListener('click',function(){if(confirm('Disconnect your Stripe account? You will not receive payouts until you connect one again.')){localStorage.setItem(KEY,'0');render(false);}});
 })();
 </script>
-<script src="notifications.js?v=6"></script><script src="help-menu.js"></script>
+<script src="notifications.js?v=7"></script><script src="help-menu.js?v=2"></script>
 <script src="chat.js?v=2"></script>
 <script src="candidate-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
 <script>
@@ -293,6 +269,7 @@ a:hover{color:var(--blue)}
 })();
 </script>
 <script>/*__goSettings*/document.querySelectorAll('[data-go="settings"]').forEach(function(el){el.addEventListener('click',function(){location.href='Candidate - Settings.html';});});</script>
+<script src="dispute-store.js?v=1"></script><script src="payouts.js?v=2"></script>
 <script src="review-tweaks.js?v=4"></script><script src="header-nav-tweaks.js?v=4"></script>
 <script src="pw-eye.js?v=3"></script>
 </body>

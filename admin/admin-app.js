@@ -1,5 +1,14 @@
 (function(){
 var D=window.ADM,NOW=Date.now();
+/* tickets raised from the Candidate/Company Support pages (support-store.js) join the Ops queue */
+function mergeSup(){if(!window.TCSupport)return;var seed=D.tickets.filter(function(t){return !t.side;});D.tickets=TCSupport.all().map(function(t){t.kind=t.side;return t;}).concat(seed);}
+mergeSup();
+/* disputes the parties can answer (dispute-store.js) join the Ops list */
+function $u(n){return '$'+Math.round(n).toLocaleString('en-US');}
+function disOutcome(d){var r=d.res;if(!r)return '';if(d.kind==='review')return (r.k==='kept'?'Review kept on the company profile.':r.k==='removed'?'Review removed from the company profile.':'Review hidden from the public profile.')+' '+r.reason;
+  return (r.k==='released'?'Released '+$u(d.amt)+' to '+d.cand+'.':r.k==='returned'?'Returned '+$u(d.amt)+' to '+d.co+'.':'Split: '+$u(d.amt*r.split/100)+' to '+d.cand+', '+$u(d.amt*(100-r.split)/100)+' to '+d.co+'.')+' '+r.reason;}
+function mergeDis(){if(!window.TCDisputes)return;var seed=D.disputes.filter(function(d){return !d.qs;});D.disputes=TCDisputes.all().map(function(d){if(d.kind==='review'&&!d.chal)d.chal='Review by '+d.review.by;if(d.res)d.outcome=disOutcome(d);return d;}).concat(seed);}
+mergeDis();
 var $=function(id){return document.getElementById(id);};
 var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x];});};
 var fmt=function(n){return Math.round(n).toLocaleString('en-US');};
@@ -14,7 +23,7 @@ var ICF='<svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 
 var S={view:'overview',per:30,cq:'',cst:'',ctier:'',kq:'',kst:'',tst:'open',tsel:null,dst:'open',mode:'reply',dr:null,cp:0,kp:0,ap:0,aq:'',acat:'',aper:30,aopen:null,dpick:null,split:50};
 var CST={active:['ok','Active'],flagged:['warn','Flagged'],suspended:['bad','Suspended'],unverified:['','Unverified'],deleted:['bad','Deletion scheduled']};
 var KST={verified:['ok','Verified'],pending:['info','Pending review'],frozen:['warn','Escrow frozen'],suspended:['bad','Suspended']};
-var DST={open:['warn','Open'],review:['info','In review'],resolved:['ok','Resolved']};
+var DST={open:['warn','Open'],info:['info','Waiting on parties'],review:['info','In review'],resolved:['ok','Resolved']};
 var st=function(m,k){var s=m[k]||['',k];return '<span class="st '+s[0]+'">'+esc(s[1])+'</span>';};
 var PRI={urgent:0,high:1,normal:2,low:3};
 function toast(s){var t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on');},2600);}
@@ -184,8 +193,9 @@ function coHTML(c){
 
 /* ---------- support ---------- */
 function tRows(){return D.tickets.filter(function(t){return S.tst==='all'||t.status===S.tst;}).sort(function(a,b){return (a.status==='resolved')-(b.status==='resolved')||PRI[a.pri]-PRI[b.pri]||b.created-a.created;});}
-var MAC={'Ask for details':'Thanks for reaching out. Could you share a screenshot and the approximate time this happened so we can trace it?','Escalated to payments':'I\'ve passed this to our payments team with everything you\'ve sent. You\'ll hear back within one business day.','Fixed, closing':'This is fixed on our side. I\'ll close the ticket, but reply here if anything still looks wrong.'};
+var MAC={'Ask for details':'Thanks for reaching out. Could you attach a screenshot to your reply and tell us roughly when this happened, so we can trace it?','Escalated to payments':'I\'ve passed this to our payments team with everything you\'ve sent. You\'ll hear back within one business day.','Fixed, closing':'This is fixed on our side. I\'ll close the ticket, but reply here if anything still looks wrong.'};
 function renderSupport(){
+  if(window.TCSupport)TCSupport.save();
   var T=D.tickets;
   seg($('tSt'),'tst',[['open','Open',cnt(T,'status','open')],['pending','Awaiting reply',cnt(T,'status','pending')],['resolved','Resolved',cnt(T,'status','resolved')],['all','All',T.length]],function(){S.tsel=null;renderSupport();});
   var rows=tRows();if(!rows.some(function(t){return t.id===S.tsel;}))S.tsel=rows[0]&&rows[0].id;
@@ -193,9 +203,9 @@ function renderSupport(){
   var t=T.filter(function(x){return x.id===S.tsel;})[0];
   if(!t){$('th').innerHTML='<div class="empty" style="margin:auto">Select a ticket.</div>';return;}
   var acct=findAcct(t);
-  $('th').innerHTML='<div class="th-h"><h2>'+esc(t.subj)+'</h2><div class="th-meta"><span class="kind '+t.kind+'">'+t.kind+'</span><span>'+esc(t.who)+'</span>'+(acct?'<a href="'+acct+'">Open account</a>':'')+'<span>· '+esc(t.cat)+' · opened '+ago(t.created)+'</span><span class="sp"></span><select id="tPri" aria-label="Priority">'+['urgent','high','normal','low'].map(function(p){return '<option value="'+p+'"'+(t.pri===p?' selected':'')+'>'+cap(p)+'</option>';}).join('')+'</select><select id="tAsg" aria-label="Assignee"><option value="">Unassigned</option>'+D.agents.map(function(a){return '<option'+(t.asg===a?' selected':'')+'>'+a+'</option>';}).join('')+'</select></div></div>'
-  +'<div class="msgs" id="msgs">'+t.msgs.map(function(m){var who=m.k==='u'?t.who:m.k==='n'?'Internal note · '+(m.by||t.asg||'Support'):(m.by||t.asg||'Support');return '<div class="msg '+m.k+'"><p>'+esc(m.text)+'</p><em>'+esc(who)+' · '+ago(m.t)+'</em></div>';}).join('')+'</div>'
-  +(t.status==='resolved'?'<div class="cmp"><div class="cmp-r"><span style="font-size:13px;color:var(--t-mute)">Resolved. Reopening moves it back to Open.</span><span class="sp"></span><button class="btn-line" data-t="reopen">Reopen</button></div></div>'
+  $('th').innerHTML='<div class="th-h"><h2>'+esc(t.subj)+'</h2><div class="th-meta"><span class="kind '+t.kind+'">'+t.kind+'</span><span>'+esc(t.who)+'</span>'+(acct?'<a href="'+acct+'">Open account</a>':'')+'<span>· '+esc(t.cat)+' · opened '+ago(t.created)+'</span>'+(t.about?'<span class="th-about">About: <a href="'+esc(t.about.h)+'" target="_blank" rel="noopener">'+esc(t.about.t)+'</a></span>':'')+'<span class="sp"></span><select id="tPri" aria-label="Priority">'+['urgent','high','normal','low'].map(function(p){return '<option value="'+p+'"'+(t.pri===p?' selected':'')+'>'+cap(p)+'</option>';}).join('')+'</select><select id="tAsg" aria-label="Assignee"><option value="">Unassigned</option>'+D.agents.map(function(a){return '<option'+(t.asg===a?' selected':'')+'>'+a+'</option>';}).join('')+'</select></div></div>'
+  +'<div class="msgs" id="msgs">'+t.msgs.map(function(m){var who=m.k==='u'?t.who:m.k==='n'?'Internal note · '+(m.by||t.asg||'Support'):(m.by||t.asg||'Support');return '<div class="msg '+m.k+'"><p>'+esc(m.text)+(m.files&&m.files.length&&window.TCFiles?TCFiles.chips(m.files):'')+'</p><em>'+esc(who)+' · '+ago(m.t)+'</em></div>';}).join('')+'</div>'
+  +(t.status==='resolved'?'<div class="cmp"><div class="cmp-r"><span style="font-size:13px;color:var(--t-mute)">'+(t.closedBy==='user'?'Closed by '+esc(t.who)+'. ':'Resolved. ')+'Reopening moves it back to Open.</span><span class="sp"></span><button class="btn-line" data-t="reopen">Reopen</button></div></div>'
   :'<div class="cmp'+(S.mode==='note'?' note':'')+'"><div class="cmp-r"><div class="seg" id="tMode"><button type="button" data-v="reply"'+(S.mode==='reply'?' class="on"':'')+'>Reply</button><button type="button" data-v="note"'+(S.mode==='note'?' class="on"':'')+'>Internal note</button></div><span class="sp"></span>'+(S.mode==='reply'?'<div class="macros">'+Object.keys(MAC).map(function(k){return '<button type="button" data-mac="'+esc(k)+'">'+esc(k)+'</button>';}).join('')+'</div>':'')+'</div><textarea class="ta" id="tTxt" placeholder="'+(S.mode==='note'?'Only the team sees this':'Reply to '+esc(t.who))+'"></textarea><div class="cmp-r"><span class="sp"></span>'+(S.mode==='reply'?'<button class="btn-line" data-t="sendres">Send and resolve</button>':'')+'<button class="btn-black" data-t="send" style="padding:10px 20px">'+(S.mode==='note'?'Add note':'Send reply')+'</button></div></div>');
   var ms=$('msgs');ms.scrollTop=ms.scrollHeight;
   $('tPri').onchange=function(){t.pri=this.value;logA('sup','Set the priority of',t.id,' to '+this.value,t.id,t.subj);renderSupport();renderBadges();toast('Priority set to '+this.value);};
@@ -209,10 +219,11 @@ $('th').addEventListener('click',function(e){
   var md=e.target.closest('#tMode button');if(md){S.mode=md.getAttribute('data-v');renderSupport();return;}
   var mc=e.target.closest('[data-mac]');if(mc){var ta=$('tTxt');ta.value=MAC[mc.getAttribute('data-mac')];ta.focus();return;}
   var b=e.target.closest('[data-t]');if(!b)return;var a=b.getAttribute('data-t');
-  if(a==='reopen'){logA('sup','Reopened',t.id,'',t.id,t.subj);t.status='open';renderSupport();renderBadges();toast(t.id+' reopened');return;}
+  if(a==='reopen'){logA('sup','Reopened',t.id,'',t.id,t.subj);t.status='open';t.closedBy='';renderSupport();renderBadges();toast(t.id+' reopened');return;}
   var txt=$('tTxt').value.trim();if(!txt){$('tTxt').focus();return;}
   t.msgs.push({k:S.mode==='note'?'n':'a',text:txt,t:Date.now(),by:D.me});logA('sup',S.mode==='note'?'Added an internal note to':a==='sendres'?'Replied to and resolved':'Replied to',t.id,' from '+t.who,t.id,txt);if(!t.asg)t.asg=D.me;
   if(S.mode==='reply')t.status=a==='sendres'?'resolved':'pending';
+  if(t.side&&S.mode==='reply'&&window.TCSupport)TCSupport.notify(t.side,t.id,t.status==='resolved'?'resolved':'reply');
   renderSupport();renderBadges();toast(S.mode==='note'?'Note added':a==='sendres'?'Reply sent, '+t.id+' resolved':'Reply sent to '+t.who);
 });
 
@@ -226,7 +237,7 @@ function renderDisputes(){
   $('dBody').innerHTML=rows.map(function(d){var u=due(d.due);return '<tr data-id="'+d.id+'"'+(S.dr&&S.dr.id===d.id?' class="sel"':'')+'><td><div class="who"><span><b>'+esc(d.type)+'</b><em><span class="mono-t">'+d.id+'</span> · '+esc(d.chal)+'</em></span></div></td><td><div class="who"><span><b>'+esc(d.co)+'</b><em>vs '+esc(d.cand)+'</em></span></div></td><td class="num">'+(d.amt?usd(d.amt):'—')+'</td><td class="hide-md">'+cap(d.by)+'</td><td class="hide-sm">'+(d.status==='resolved'?'—':'<span class="sla '+u[0]+'">'+u[1]+'</span>')+'</td><td>'+st(DST,d.status)+'</td></tr>';}).join('')||'<tr><td colspan="6"><div class="empty">No disputes here.</div></td></tr>';
 }
 $('dBody').addEventListener('click',function(e){var r=e.target.closest('tr[data-id]');if(r)openDr('dis',r.getAttribute('data-id'));});
-function dOpts(d){if(d.type==='Review removal request')return [['keep','Keep the review','Stays on the company profile'],['remove','Remove the review','Hidden from the public profile']];
+function dOpts(d){if(d.type==='Review removal request')return [['keep','Keep the review','Stays on the company profile'],['remove','Remove the review','Deleted from the profile and rating'],['hide','Hide the review','Kept on record, hidden from the public profile']];
   return [['release','Release to candidate',usd(d.amt)],['return','Return to company',usd(d.amt)],['split','Split the reward','split']];}
 function disHTML(d){
   var u=due(d.due),cand=D.candidates.filter(function(c){return c.name===d.cand;})[0],co=D.companies.filter(function(c){return c.name===d.co;})[0];
@@ -237,16 +248,17 @@ function disHTML(d){
   +'<div class="dr-b"><div class="kv"><div><span>Company</span><b>'+(co?'<a href="#companies/'+co.id+'">'+esc(d.co)+'</a>':esc(d.co))+'</b></div><div><span>Candidate</span><b>'+(cand?'<a href="#candidates/'+cand.id+'">'+esc(d.cand)+'</a>':esc(d.cand))+'</b></div><div><span>At stake</span><b>'+(d.amt?usd(d.amt)+' in escrow':'No funds')+'</b></div><div><span>Raised by</span><b>'+cap(d.by)+', '+day(d.opened)+'</b></div></div>'
   +'<div class="grp"><span class="sec-t">Summary</span><div style="font-size:14px;line-height:1.6;color:var(--t-body);text-wrap:pretty">'+esc(d.sum)+'</div></div>'
   +'<div class="grp"><span class="sec-t">Timeline</span><div class="tl">'+d.tl.map(function(x){return '<div><em>'+day(x.t)+'</em>'+esc(x.text)+'</div>';}).join('')+'</div></div>'
+  +(d.qs?'<div class="grp"><span class="sec-t">Questions to the parties</span>'+(d.qs.length?d.qs.map(function(q){var who=q.to==='company'?d.co:d.cand;return '<div class="dq"><div class="dq-h"><span class="kind '+(q.to==='company'?'company':'candidate')+'">To '+esc(who)+'</span><em>'+day(q.t)+'</em><span class="sp"></span>'+(q.replies.length?'<span class="st ok">'+q.replies.length+' repl'+(q.replies.length>1?'ies':'y')+'</span>':'<span class="st warn">No reply yet</span>')+'</div><p>'+esc(q.text)+'</p>'+q.replies.map(function(r){return '<div class="dq-r"><em>'+esc(who)+' · '+day(r.t)+'</em>'+esc(r.text)+(r.files&&r.files.length&&window.TCFiles?TCFiles.chips(r.files):'')+'</div>';}).join('')+'</div>';}).join(''):'<div style="font-size:13px;color:var(--t-mute)">No questions yet. The parties only see this dispute once you ask them something.</div>')+'</div>':'')
   +'<div class="grp"><span class="sec-t">Evidence</span><div class="evd">'+d.ev.map(function(x){return '<a href="#" data-act="ev">'+ICF+esc(x)+'</a>';}).join('')+'</div></div>'
   +dec+'</div>'
-  +(d.status==='resolved'?'':'<div class="dr-f">'+(d.status==='open'?'<button class="btn-line" data-act="review">Mark in review</button>':'')+'<button class="btn-line" data-act="info">Request information</button><span class="sp"></span><button class="btn-black" data-act="decide" id="dGo"'+(S.dpick?'':' disabled')+'>Record decision</button></div>');
+  +(d.status==='resolved'?'':'<div class="dr-f">'+(d.status==='open'?'<button class="btn-line" data-act="review">Mark in review</button>':'')+''+(d.qs?'<button class="btn-line" data-act="askco">Ask '+esc(d.co)+'</button>'+(d.kind==='review'?'':'<button class="btn-line" data-act="askca">Ask '+esc(d.cand)+'</button>'):'<button class="btn-line" data-act="info">Request information</button>')+'<span class="sp"></span><button class="btn-black" data-act="decide" id="dGo"'+(S.dpick?'':' disabled')+'>Record decision</button></div>');
 }
 
 /* ---------- drawer + modal ---------- */
-function find(k,id){return (k==='cand'?D.candidates:k==='co'?D.companies:D.disputes).filter(function(x){return x.id===id;})[0];}
+function find(k,id){return (k==='fb'?FB:k==='cand'?D.candidates:k==='co'?D.companies:D.disputes).filter(function(x){return x.id===id;})[0];}
 function openDr(k,id){var o=find(k,id);if(!o)return;if(!S.dr||S.dr.id!==id){S.dpick=null;S.split=50;}S.dr={k:k,id:id};drawDr();$('drawer').classList.add('on');$('scrim').classList.add('on');$('drawer').setAttribute('aria-hidden','false');
-  var v={cand:'candidates',co:'companies',dis:'disputes'}[k];if(S.view!==v)go(v,true);history.replaceState(null,'','#'+v+'/'+id);rerender();}
-function drawDr(){var o=find(S.dr.k,S.dr.id);$('drawer').innerHTML=S.dr.k==='cand'?candHTML(o):S.dr.k==='co'?coHTML(o):disHTML(o);}
+  var v={cand:'candidates',co:'companies',dis:'disputes',fb:'feedback'}[k];if(S.view!==v)go(v,true);history.replaceState(null,'','#'+v+'/'+id);rerender();}
+function drawDr(){var o=find(S.dr.k,S.dr.id);$('drawer').innerHTML=S.dr.k==='fb'?fbHTML(o):S.dr.k==='cand'?candHTML(o):S.dr.k==='co'?coHTML(o):disHTML(o);}
 function closeDr(){if(!S.dr)return;$('drawer').classList.remove('on');$('scrim').classList.remove('on');$('drawer').setAttribute('aria-hidden','true');S.dr=null;history.replaceState(null,'','#'+S.view);rerender();}
 $('scrim').onclick=closeDr;
 function confirmBox(o,fn){
@@ -264,6 +276,9 @@ $('drawer').addEventListener('click',function(e){
   var op=e.target.closest('.opt');if(op&&e.target.tagName!=='INPUT'){S.dpick=op.getAttribute('data-o');var n=$('dNote').value;drawDr();$('dNote').value=n;return;}
   var b=e.target.closest('[data-act]');if(!b)return;var a=b.getAttribute('data-act'),k=S.dr.k,o=find(k,S.dr.id);
   if(a==='close'){closeDr();return;}
+  if(a==='fbread'){FBST[o.id].r=FBST[o.id].r?0:1;fbSave();logA('sup',FBST[o.id].r?'Marked as reviewed':'Marked as unread','feedback '+o.id,'',o.id,o.who);drawDr();renderFeedback();toast(FBST[o.id].r?'Marked as reviewed':'Marked as unread');return;}
+  if(a==='fbarch'){FBST[o.id].a=FBST[o.id].a?0:1;FBST[o.id].r=1;fbSave();logA('sup',FBST[o.id].a?'Archived':'Moved to inbox','feedback '+o.id,'',o.id,o.who);var was=FBST[o.id].a;closeDr();renderFeedback();toast(was?'Archived':'Moved to inbox');return;}
+  if(a==='fbmail'){logA('sup','Replied by email to','feedback '+o.id,'',o.id,o.email);return;}
   if(a==='ev'){e.preventDefault();toast('Opening '+b.textContent);return;}
   if(a==='note'){logA('acct','Saved an internal note on',o.name||o.id,'',o.id,$('drNote').value);o.note=$('drNote').value;toast('Note saved');return;}
   if(a==='resend'){logA('acct','Resent email verification to',o.name,'',o.id,o.email);toast('Verification email sent to '+o.email);return;}
@@ -284,11 +299,16 @@ $('drawer').addEventListener('click',function(e){
   }
   if(k==='dis'){
     if(a==='review'){logA('money','Marked',o.id,' in review',o.id,o.type);o.status='review';o.tl.push({t:Date.now(),text:'Marked in review by Ana Kovač.'});after(o.id+' in review');}
+    if(a==='askco'||a==='askca'){var to=a==='askco'?'company':'candidate',nm=to==='company'?o.co:o.cand;
+      confirmBox({title:'Ask '+nm+' a question',body:'Only '+esc(nm)+' sees this question and their replies. They\u2019re asked to reply within 3 days, by email and in their notifications. Your name isn\u2019t shown.',cta:'Send question'},function(w){TCDisputes.ask(o.id,to,w);logA('money','Asked '+nm+' about',o.id,'',o.id,w);mergeDis();after('Question sent to '+nm);});return;}
     if(a==='info'){logA('money','Requested information on',o.id,'',o.id,o.type);o.tl.push({t:Date.now(),text:'Further information requested from both parties.'});after('Request sent to both parties');}
     if(a==='decide'){
       var note=$('dNote').value.trim();if(!note){$('dNote').focus();toast('Add your reasoning first');return;}
       var p=S.dpick,amt=o.amt,txt=p==='release'?'Released '+usd(amt)+' to '+o.cand+'.':p==='return'?'Returned '+usd(amt)+' to '+o.co+'.':p==='split'?'Split: '+usd(amt*S.split/100)+' to '+o.cand+', '+usd(amt*(100-S.split)/100)+' to '+o.co+'.':p==='keep'?'Review kept on the company profile.':'Review removed from the company profile.';
-      logA('money','Recorded a decision on',o.id,' ('+o.type.toLowerCase()+')',o.id,txt+' '+note);o.status='resolved';o.outcome=txt+' '+note;o.tl.push({t:Date.now(),text:'Decision recorded by Ana Kovač. '+txt});
+      if(p==='hide')txt='Review hidden from the public profile.';
+      logA('money','Recorded a decision on',o.id,' ('+o.type.toLowerCase()+')',o.id,txt+' '+note);
+      if(o.qs&&window.TCDisputes){TCDisputes.decide(o.id,{k:{release:'released',return:'returned',split:'split',keep:'kept',remove:'removed',hide:'hidden'}[p],reason:note,split:S.split});mergeDis();o=find('dis',o.id);}
+      o.status='resolved';o.outcome=txt+' '+note;o.tl.push({t:Date.now(),text:'Decision recorded by Ana Kovač. '+txt});
       var co=D.companies.filter(function(c){return c.name===o.co;})[0];
       if(co&&co.status==='frozen'&&!D.disputes.some(function(x){return x.co===o.co&&x.status!=='resolved';})){co.status='verified';co.flag='';}
       after('Decision recorded. Both parties notified.');
@@ -467,9 +487,85 @@ $('hNewSec').onclick=function(){var s={id:TCHelp.uid('s'),t:'New section',items:
 $('hPrev').onclick=function(){window.open((HC.side==='company'?'Company':'Candidate')+' - Help.html?preview=draft','_blank');};
 $('hPub').onclick=function(){var ch=hcChanges();if(!ch)return;var empty=0;['candidate','company'].forEach(function(sd){HD[sd].forEach(function(s){if(!s.items.some(function(x){return !x.hidden;}))empty++;});});
   hcMdl({title:'Publish help changes?',body:'<b>'+ch+' change'+(ch>1?'s':'')+'</b> go live on Candidate and Company help straight away.'+(empty?' '+empty+' empty or fully hidden section'+(empty>1?'s':'')+' won’t show.':''),cta:'Publish'},function(){TCHelp.publish(ME&&ME.name||'Ana Kovač');logA('cnt','Published','help content','','',ch+' change'+(ch>1?'s':''));renderHelp();toast('Help content published');});};
-var R={overview:renderOverview,candidates:renderCandidates,companies:renderCompanies,support:renderSupport,disputes:renderDisputes,activity:renderActivity,help:renderHelp,settings:renderSettings};
+/* ---------- Feedback inbox (from Candidate/Company Feedback pages) ---------- */
+var FBK='tc-ops-fb-state',FBST={};try{FBST=JSON.parse(localStorage.getItem(FBK))||{};}catch(e){}
+function fbSave(){try{localStorage.setItem(FBK,JSON.stringify(FBST));}catch(e){}}
+var FB_RATE=[null,['Could be better','1f615'],['Good','1f642'],['Love it','1f60d']];
+var FB=(function(){var H=3600000,Dd=86400000,n=NOW;
+ var C=['Amara Okafor','Wei Zhang','Jonas Weber','Hana Kobayashi','Lucas Moreau','Omar Haddad','Priya Nair','Diego Ramos','Sara Lindqvist','Marcus Hale'],K=['Quarry Data','Lumen Health','Halcyon Pay','Ferrum Robotics','Tessellate','Northwind Logistics','Kestrel Security','Brightline Media'];
+ var CF=['Dashboard','Challenges & Jobs','Submissions','AI interview','My applications','Leaderboard','Profile','Payouts','Notifications','Messages','Help & Vesta'],KF=['Dashboard','Challenges & Jobs','Creating a challenge','Candidate matching','Comparison','Pipeline','AI interviews','Funds & billing','Team & settings','Messages','Help & Vesta'];
+ var T=[
+  ['candidate',3,'AI interview',3,'The AI interviewer followed up on my actual code, not generic questions. Felt fair.',1],
+  ['company',1,'Comparison',2,'Side-by-side comparison is great but I want to pin two finalists and hide the rest.\nRight now I lose my place when I scroll.',1],
+  ['candidate',1,null,1,'Notifications come in bursts at 2am my time. Please respect my time zone.',1],
+  ['company',2,'Funds & billing',1,'We need invoices with our VAT number without opening a support ticket every month.',1],
+  ['candidate',5,'Leaderboard',2,'Would love a filter for my region and my stack together.',0],
+  ['company',8,'Creating a challenge',3,'Vesta drafted our brief in 2 minutes and it was better than ours. Huge time saver.',1],
+  ['candidate',9,'Payouts',1,'Took 6 days to get paid after release. The page said 2 business days.',1],
+  ['company',12,'Pipeline',2,'Bulk actions for rejecting would help when 80 people apply.',0],
+  ['candidate',14,null,3,'Best hiring experience I\u2019ve had. Actual work instead of riddles.',0],
+  ['company',16,'Candidate matching',null,'Match scores look high for people who barely touched our stack. How is it calculated?',1],
+  ['candidate',19,'Submissions',2,'Let me save a draft and come back without the timer running.',1],
+  ['company',22,'Team & settings',1,'Inviting a teammate who already had a candidate account was confusing.',1],
+  ['candidate',25,'Messages',null,'Messages from companies sometimes don\u2019t show the challenge they\u2019re about.',0],
+  ['company',27,'AI interviews',3,'The AI interview transcripts saved our panel hours.',0],
+  ['candidate',31,'Profile',2,'Importing from LinkedIn missed my last two roles.',1],
+  ['company',34,null,2,'Overall solid. Mobile view of the pipeline is a bit cramped.',1],
+  ['candidate',38,'Help & Vesta',3,'Vesta answered my payout question instantly.',0],
+  ['company',41,'Dashboard',1,'Too many cards on the dashboard. I only need decisions due and escrow.',1],
+  ['candidate',45,'Challenges & Jobs',2,'Filters reset when I go back from a challenge page.',0],
+  ['company',49,'Challenges & Jobs',2,'Show which challenges are close to their deadline at the top.',0],
+  ['candidate',53,'My applications',1,'I can\u2019t tell why I was rejected at AI screen without opening support.',1],
+  ['company',57,'Messages',null,'Would like to message all finalists at once.',1],
+  ['candidate',62,'Notifications',2,'Email digests instead of one email per update please.',0],
+  ['company',70,'Funds & billing',3,'Escrow is the reason we trust posting bounties here.',0],
+  ['candidate',76,'AI interview',1,'Mic test failed twice on Safari before it worked.',1],
+  ['company',83,'Comparison',2,'Export the comparison to PDF for our hiring committee.',1],
+  ['candidate',90,null,2,'Leaderboard motivates me but the points system is unclear.',0],
+  ['company',96,'Pipeline',3,'Stages map nicely to our process.',0]];
+ var out=T.map(function(r,i){var co=r[0]==='company',who=co?K[i%K.length]:C[i%C.length];
+  return {id:'FB-'+(4100-i),side:r[0],who:who,person:co?['Leah Brandt','Tom Ilic','Nadia Rahman','Kofi Mensah'][i%4]:who,email:co?'ops@'+who.toLowerCase().replace(/[^a-z]/g,'')+'.com':who.toLowerCase().replace(/[^a-z ]/g,'').replace(' ','.')+'@mail.com',scope:r[2]?'feature':'product',feature:r[2],rating:r[3],text:r[4],contact:!!r[5],at:n-r[1]*Dd+(i%5)*H};});
+ try{(JSON.parse(localStorage.getItem('tc-feedback'))||[]).forEach(function(e,i){out.push({id:'FB-'+(4101+i),side:e.side,who:e.side==='company'?'NimbusLab':'Marcus Vela',person:e.side==='company'?'Sofia Marin':'Marcus Vela',email:e.side==='company'?'sofia@nimbuslab.io':'marcus.vela@gmail.com',scope:e.scope,feature:e.feature,rating:e.rating,text:e.message,contact:!!e.contact,at:Date.parse(e.at)||n,live:1});});}catch(e){}
+ out.sort(function(a,b){return b.at-a.at;});
+ out.forEach(function(f,i){if(!FBST[f.id])FBST[f.id]={r:i>=6||f.at<n-20*Dd?1:0,a:0};});
+ return out;})();
+TG.f={cal:'fCal',wrap:'fRng',min:TODAY-364*DAYMS,note:'Feedback is kept for 12 months.',get:function(){return S.frange||{a:TODAY-((S.fper||30)-1)*DAYMS,b:TODAY};},apply:function(r){S.frange=r;S.fp=0;renderFeedback();}};
+if(S.fside==null){S.fside='';S.fbox='inbox';S.fper=0;S.fp=0;S.frange=null;S.fload=1;}
+function fbAbout(f){return f.scope==='feature'&&f.feature?f.feature:'theColosseum app';}
+function fbRate(f,big){var r=FB_RATE[f.rating];return r?'<span class="fb-rt"><img src="assets/emoji/'+r[1]+'.svg" alt="" width="'+(big?22:18)+'" height="'+(big?22:18)+'" />'+r[0]+'</span>':'<span class="fb-none">\u2014</span>';}
+function fbRows(){var min=S.fper?Date.now()-S.fper*864e5:0,ra=S.frange;return FB.filter(function(f){var s=FBST[f.id];
+ if(S.fside&&f.side!==S.fside)return false;if(S.fbox==='inbox'&&s.a)return false;if(S.fbox==='unread'&&(s.r||s.a))return false;if(S.fbox==='archived'&&!s.a)return false;
+ if(ra){if(f.at<ra.a||f.at>=ra.b+DAYMS)return false;}else if(min&&f.at<min)return false;return true;});}
+function fbUnread(){return FB.filter(function(f){return !FBST[f.id].r&&!FBST[f.id].a;}).length;}
+function renderFeedback(){
+ seg($('fSide'),'fside',[['','All'],['candidate','Candidate'],['company','Company']],function(){S.fp=0;renderFeedback();});
+ seg($('fBox'),'fbox',[['inbox','Inbox'],['unread','Unread',fbUnread()],['archived','Archived']],function(){S.fp=0;renderFeedback();});
+ $('fPer').innerHTML=[[7,'7 days'],[30,'30 days'],[0,'All time']].map(function(o){return '<button type="button" data-d="'+o[0]+'"'+(!S.frange&&S.fper===o[0]?' class="on"':'')+'>'+o[1]+'</button>';}).join('')+'<button type="button" data-d="custom" class="cust'+(S.frange?' on':'')+'">'+ICC+(S.frange?sd(S.frange.a)+' \u2013 '+sd(S.frange.b):'Custom')+'</button>';
+ var body=$('fBody'),filt=S.fside||S.fper||S.frange||S.fbox!=='inbox';
+ if(S.fload){$('fCnt').innerHTML='Loading\u2026';body.innerHTML=[1,2,3,4,5].map(function(){return '<tr class="fb-sk"><td colspan="7"><i></i><i></i></td></tr>';}).join('');$('fPg').innerHTML='';
+  setTimeout(function(){S.fload=0;if(S.view==='feedback')renderFeedback();},550);return;}
+ if(/[?&]fb=error/.test(location.search)&&!S.ferrOk){$('fCnt').innerHTML='';body.innerHTML='<tr><td colspan="7"><div class="empty">We couldn\u2019t load feedback. <button class="btn-line" type="button" id="fRetry" style="margin-left:8px">Try again</button></div></td></tr>';$('fPg').innerHTML='';$('fRetry').onclick=function(){S.ferrOk=1;S.fload=1;renderFeedback();};return;}
+ var rows=fbRows(),sl=page(rows,'fp',25);
+ $('fCnt').innerHTML='<b>'+rows.length+'</b> message'+(rows.length===1?'':'s')+(fbUnread()?' \u00b7 <b>'+fbUnread()+'</b> unread':'');
+ body.innerHTML=sl.map(function(f){var s=FBST[f.id];return '<tr data-id="'+f.id+'" class="'+(s.r?'':'unread')+(S.dr&&S.dr.id===f.id?' sel':'')+'"><td class="fb-when">'+(s.r?'':'<i class="fb-dot" aria-label="Unread"></i>')+ago(f.at)+'</td><td><span class="kind '+f.side+'">'+f.side+'</span></td><td class="fb-who"><b>'+esc(f.who)+'</b>'+(f.side==='company'?'<em>'+esc(f.person)+'</em>':'')+'</td><td class="fb-ab">'+esc(fbAbout(f))+'</td><td class="fb-rc">'+fbRate(f)+'</td><td class="fb-tx"><span>'+esc(f.text)+'</span></td><td class="fb-ct">'+(f.contact?'<span class="fb-ok" aria-label="Can contact">\u2713</span>':'<span class="fb-none" aria-label="No contact">\u2014</span>')+'</td></tr>';}).join('')
+  ||'<tr><td colspan="7"><div class="empty">'+(FB.length&&filt?'No feedback matches these filters. <button class="btn-line" type="button" id="fClr" style="margin-left:8px">Clear filters</button>':'No feedback yet.')+'</div></td></tr>';
+ var clr=$('fClr');if(clr)clr.onclick=function(){S.fside='';S.fbox='inbox';S.fper=0;S.frange=null;S.fp=0;calClose();renderFeedback();};
+ pager($('fPg'),rows.length,'fp',renderFeedback,$('fList'),25);
+ renderBadges();
+}
+function fbHTML(f){var s=FBST[f.id],dt=new Date(f.at);
+ return '<div class="dr-h"><div class="t"><h2>'+esc(f.who)+'</h2><p>'+(f.side==='company'?esc(f.person)+' \u00b7 ':'')+dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+', '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+'</p><div class="chips"><span class="kind '+f.side+'">'+f.side+'</span>'+(s.a?'<span class="st">Archived</span>':s.r?'<span class="st ok">Reviewed</span>':'<span class="st info">Unread</span>')+'</div></div><button class="x" data-act="close" aria-label="Close">'+ICX+'</button></div>'
+ +'<div class="dr-b"><div class="kv"><div><span>About</span><b>'+esc(fbAbout(f))+'</b></div><div><span>Rating</span><b>'+fbRate(f,1)+'</b></div><div><span>Can contact</span><b>'+(f.contact?'Yes':'No')+'</b></div><div><span>Reference</span><b class="mono">'+f.id+'</b></div></div>'
+ +'<div class="grp"><span class="sec-t">Feedback</span><div class="fb-full">'+esc(f.text)+'</div></div>'
+ +(f.contact?'<div class="grp"><span class="sec-t">Contact</span><div style="font-size:13.5px;color:var(--t-body)">'+esc(f.person)+' \u00b7 <a href="mailto:'+esc(f.email)+'?subject='+encodeURIComponent('About your feedback ('+f.id+')')+'">'+esc(f.email)+'</a></div></div>':'<div class="flag" style="background:var(--field)">They asked not to be contacted about this feedback.</div>')+'</div>'
+ +'<div class="dr-f"><button class="btn-line" data-act="fbread">'+(s.r?'Mark unread':'Mark reviewed')+'</button><button class="btn-line" data-act="fbarch">'+(s.a?'Move to inbox':'Archive')+'</button><span class="sp"></span>'+(f.contact?'<a class="btn-black" href="mailto:'+esc(f.email)+'?subject='+encodeURIComponent('About your feedback ('+f.id+')')+'" data-act="fbmail">Reply by email</a>':'')+'</div>';}
+$('fBody').addEventListener('click',function(e){var r=e.target.closest('tr[data-id]');if(!r)return;var id=r.getAttribute('data-id');if(!FBST[id].r){FBST[id].r=1;fbSave();}openDr('fb',id);});
+$('fPer').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.getAttribute('data-d');if(v==='custom'){CAL.open&&CAL.t==='f'?calClose():calOpen('f');return;}calClose();S.frange=null;S.fper=+v;S.fp=0;renderFeedback();});
+$('fExp').onclick=function(){var rows=fbRows();download('colosseum-feedback-'+new Date().toISOString().slice(0,10)+'.csv',csv(['id','submitted_utc','side','sender','person','about','rating','feedback','can_contact','status'],rows.map(function(f){var s=FBST[f.id];return [f.id,new Date(f.at).toISOString(),f.side,f.who,f.person,fbAbout(f),f.rating?FB_RATE[f.rating][0]:'',f.text,f.contact?'yes':'no',s.a?'archived':s.r?'reviewed':'unread'];})),'text/csv');logA('sec','Exported','feedback',' as CSV','',rows.length+' rows');toast('CSV exported');};
+
+var R={feedback:renderFeedback,overview:renderOverview,candidates:renderCandidates,companies:renderCompanies,support:renderSupport,disputes:renderDisputes,activity:renderActivity,help:renderHelp,settings:renderSettings};
 function rerender(){R[S.view]();}
-function renderBadges(){var t=cnt(D.tickets,'status','open'),d=D.disputes.filter(function(x){return x.status!=='resolved';}).length;$('nSup').textContent=t||'';$('nSup').style.display=t?'':'none';$('nDis').textContent=d||'';$('nDis').style.display=d?'':'none';if(S.view==='overview')renderAttention();}
+function renderBadges(){var fu=fbUnread(),nf=$('nFb');if(nf){nf.textContent=fu||'';nf.style.display=fu?'':'none';}var t=cnt(D.tickets,'status','open'),d=D.disputes.filter(function(x){return x.status!=='resolved';}).length;$('nSup').textContent=t||'';$('nSup').style.display=t?'':'none';$('nDis').textContent=d||'';$('nDis').style.display=d?'':'none';if(S.view==='overview')renderAttention();}
 function go(v,silent){S.view=v;document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});document.querySelectorAll('#nav a,#appUser [data-v]').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-v')===v);});$('appUser').classList.remove('open');if(!silent)rerender();}
 function route(){
   var h=(location.hash||'#overview').slice(1).split('/'),v=R[h[0]]?h[0]:'overview',arg=h[1]?decodeURIComponent(h[1]):'';
@@ -486,5 +582,7 @@ document.querySelectorAll('[data-export]').forEach(function(b){b.onclick=functio
   if(w==='candidates')download('colosseum-candidates-'+d+'.csv',csv(['id','name','email','location','track','tier','profile_pct','applications','wins','earned_usd','joined','last_active','status'],cRows().map(function(c){return [c.id,c.name,c.email,c.loc,c.role,c.tier,c.prof,c.apps,c.wins,c.earned,new Date(c.joined).toISOString(),new Date(c.last).toISOString(),c.status];})),'text/csv');
   else download('colosseum-companies-'+d+'.csv',csv(['id','name','domain','hq','seats','live_challenges','held_usd','awaiting_usd','released_usd','hires','rating','status'],kRows().map(function(c){return [c.id,c.name,c.domain,c.hq,c.seats,c.live,c.held,c.due,c.released,c.hires,c.reviews?c.rating:'',c.status];})),'text/csv');
   logA('sec','Exported',w,' as CSV','',(w==='candidates'?cRows():kRows()).length+' rows');toast('CSV exported');};});
+if(window.TCDisputes)TCDisputes.on(function(){mergeDis();renderBadges();if(S.view==='disputes')renderDisputes();if(S.dr&&S.dr.k==='dis')drawDr();});
+if(window.TCSupport)TCSupport.on(function(){mergeSup();renderBadges();var ta=document.getElementById('tTxt');if(S.view==='support'&&!(ta&&ta.value.trim()&&document.activeElement===ta))renderSupport();});
 renderBadges();route();
 })();

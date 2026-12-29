@@ -1025,9 +1025,10 @@ a:hover{color:var(--blue)}
 <script>(function(){var u=document.querySelector('#load .app-user');if(!u)return;u.querySelector('.app-user-btn').addEventListener('click',function(e){e.stopPropagation();u.classList.toggle('open');});document.addEventListener('click',function(e){if(!u.contains(e.target))u.classList.remove('open');});})();</script>
 <script src="audit.js"></script><script src="pool-threshold.js?v=70"></script><script src="pool-mobile.js?v=26"></script><script src="pool-spot.js?v=9"></script>
 <script>(function(){var l=document.getElementById('load');if(!l)return;l.classList.add('on','revealed');var cards=[].slice.call(document.querySelectorAll('.res-card'));if(!cards.length)return;var n=cards.length;var m=location.search.match(/[?&]c=(\d+)/);var i=m?Math.min(Math.max(+m[1],0),n-1):1;cards.forEach(function(c,k){c.classList.remove('slot-left','slot-center','slot-right');c.classList.add(k===i?'slot-center':k===(i-1+n)%n?'slot-left':'slot-right');});cards[i].click();})();</script>
-<script src="notifications.js?v=6"></script><script src="help-menu.js"></script>
+<script src="notifications.js?v=7"></script><script src="help-menu.js?v=2"></script>
 <script src="chat.js?v=2"></script>
-<script src="wallet-topup.js?v=31"></script>
+<script src="stripe-company.js?v=1"></script>
+<script src="wallet-topup.js?v=32"></script>
 <script src="company-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
 <script src="challenge-list.js?v=32"></script>
 <script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=3" data-header-only></script>

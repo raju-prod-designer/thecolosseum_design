@@ -337,6 +337,7 @@ a:hover{color:var(--blue)}
 }</style>
 <style id="qz-head-all">.qz-head{flex-direction:column!important;align-items:stretch!important;gap:20px!important}.qz-head .qz-avatar{width:96px!important;height:96px!important;align-self:center!important}.qz-head .qz-steps{width:auto!important;flex:none!important;align-self:center!important;justify-content:center!important;gap:6px!important}.qz-steps .qs{flex:none!important;width:16px!important}.qz-steps .qs.active{width:56px!important}.qz-steps .qs .bar{height:6px!important;border-radius:999px!important;margin-top:0!important}.qz-steps .qs .bar-fill{border-radius:999px!important}.qz-steps .qs .t,.qz-steps .qs .qz-chip{display:none!important}.qz-div{display:none!important}</style>
 <style id="tip-mobile">@media (max-width:640px){.db-tip,.act-tip{font-size:15.5px!important;line-height:1.5!important;padding:16px 18px!important;min-width:250px!important;max-width:calc(100vw - 24px);border-radius:16px!important;box-shadow:0 16px 40px rgba(0,0,0,.28)!important}.db-tip b,.act-tip b{font-size:13px!important;opacity:.75!important;margin:0 0 10px!important}.db-tip .r,.act-tip .r{gap:24px!important;padding:3px 0!important}.db-tip .r span:last-child,.act-tip .r span:last-child{font-size:16px}}</style>
+<style id="rv-dis-css">.rv-b{margin-left:auto;font-size:11px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;text-decoration:none}.rv-rep .rv-b{color:#8a5f18;background:rgba(201,138,58,.15)}.rv-kept .rv-b{color:#2f6d4a;background:rgba(47,109,74,.09)}.rv-gone .rv-b{color:var(--t-mute);background:var(--field)}.rv-gone>p:not(.rv-n){opacity:.55;text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}.rv-n{font-size:12px!important;color:var(--t-mute)!important;margin-top:4px!important}</style>
 </head>
 <body>
 <div class="app">
@@ -736,6 +737,7 @@ a:hover{color:var(--blue)}
   document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var r=e.target.closest&&e.target.closest('.rl-row[data-rl]');if(r){e.preventDefault();open(+r.getAttribute('data-rl'));}});
 })();
 </script>
+<script src="dispute-store.js?v=1"></script>
 <script>
 (function(){
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -746,7 +748,7 @@ function pager(pg,i,n,go){pg.innerHTML=n<2?'':'<button type="button" aria-label=
 var list=document.querySelector('.rl'),rlPgr=document.getElementById('rlPgr');
 if(list&&rlPgr){var rows=[].slice.call(list.children),per=5,n=Math.ceil(rows.length/per);
  (function draw(i){rows.forEach(function(r,j){r.style.display=(j>=i*per&&j<i*per+per)?'':'none';});pager(rlPgr,i,n,draw);})(0);}
-var RT=[
+var RT=(window.TCDisputes?TCDisputes.reviewRows():[]).concat([
  ['Priya Raghunathan',5,'Jun 2026','Brief was specific and the review came back in two days with actual notes on my approach. Rare.'],
  ['Daniel Okonkwo',5,'May 2026','Paid the bounty the day it was awarded and the scope never moved mid-challenge.'],
  ['Mei Lin Tan',4,'Apr 2026','Interviewers had read my submission properly. Timeline slipped by a week without much warning.'],
@@ -754,15 +756,16 @@ var RT=[
  ['Ana Sofia Duarte',5,'Feb 2026','Clear stages, clear compensation band, no surprises at offer stage.'],
  ['Ravi Menon',4,'Jan 2026','Good technical conversation. Would have liked more detail on how the challenge was scored.'],
  ['Julia Weiss',5,'Dec 2025','Five hours of work and they treated it as five hours of work. Respectful process throughout.']
-];
+]);
 var top=document.getElementById('rtTop'),el=document.getElementById('rtList'),pg=document.getElementById('rtPgr');
-if(top&&el&&pg){var avg=RT.reduce(function(a,x){return a+x[1];},0)/RT.length;
- top.innerHTML='<span class="rt-avg">'+avg.toFixed(1)+'<span>/5</span></span>'+stars(Math.round(avg*2)/2)+'<span class="rt-count">'+RT.length+' reviews from candidates who worked with NimbusLab</span>';
+if(top&&el&&pg){var PUB=RT.filter(function(x){return x[4]!=='removed'&&x[4]!=='hidden';}),avg=PUB.reduce(function(a,x){return a+x[1];},0)/PUB.length;
+ top.innerHTML='<span class="rt-avg">'+avg.toFixed(1)+'<span>/5</span></span>'+stars(Math.round(avg*2)/2)+'<span class="rt-count">'+PUB.length+' reviews from candidates who worked with NimbusLab</span>';
  var rper=5,rn=Math.ceil(RT.length/rper);
- (function draw(i){el.innerHTML=RT.slice(i*rper,i*rper+rper).map(function(x){return '<div class="rt-row"><div class="rt-hd"><span class="rt-co">'+esc(x[0])+'</span>'+stars(x[1])+'<span class="rt-when">'+esc(x[2])+'</span></div><p>'+esc(x[3])+'</p></div>';}).join('');pager(pg,i,rn,draw);})(0);}
+ (function draw(i){el.innerHTML=RT.slice(i*rper,i*rper+rper).map(function(x){var RB={reported:['rv-rep','Reported \u00b7 under review','Still public while theColosseum reviews it.'],kept:['rv-kept','Kept after review','theColosseum reviewed your report and kept this review.'],removed:['rv-gone','Removed after review','Only you can see this. It no longer counts toward your rating.'],hidden:['rv-gone','Hidden after review','Hidden from your public profile. It no longer counts toward your rating.']}[x[4]];
+   return '<div class="rt-row'+(RB?' '+RB[0]:'')+'"><div class="rt-hd"><span class="rt-co">'+esc(x[0])+'</span>'+stars(x[1])+'<span class="rt-when">'+esc(x[2])+'</span>'+(RB?'<a class="rv-b" href="Company - Disputes.html#'+x[5]+'" title="'+esc(RB[2])+'">'+RB[1]+'</a>':'')+'</div><p>'+esc(x[3])+'</p>'+(RB?'<p class="rv-n">'+RB[2]+'</p>':'')+'</div>';}).join('');pager(pg,i,rn,draw);})(0);}
 })();
 </script>
-<script src="notifications.js?v=6"></script><script src="help-menu.js"></script>
+<script src="notifications.js?v=7"></script><script src="help-menu.js?v=2"></script>
 <script src="chat.js?v=2"></script>
 <script src="company-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
 <script src="avatar-crop.js"></script>

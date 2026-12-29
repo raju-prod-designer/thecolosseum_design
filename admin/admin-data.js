@@ -37,7 +37,7 @@ cset(9,{status:'frozen',flag:'Escrow frozen while dispute D-318 is open.',due:15
 cset(12,{status:'suspended',flag:'Chargeback on $3,000 escrow deposit. Account suspended pending payment review.',live:0});
 
 var tickets=[
- {id:'T-2046',subj:'AI interview disconnected halfway through',kind:'candidate',who:'Amara Okafor',cat:'AI interview',pri:'urgent',status:'open',age:38,asg:'',msgs:[
+ {id:'T-2046',subj:'AI interview disconnected halfway through',kind:'candidate',who:'Amara Okafor',cat:'Interview',pri:'urgent',status:'open',age:38,asg:'',msgs:[
   ['u','My AI interview for the Halcyon Pay hiring challenge cut out after about 20 minutes. When I rejoined it said the session had ended. The window closes tomorrow and I don\'t want to lose my place.',38]]},
  {id:'T-2045',subj:'Challenge published with the wrong reward amount',kind:'company',who:'Quarry Data',cat:'Challenge',pri:'urgent',status:'open',age:52,asg:'Ana K.',msgs:[
   ['u','We published "Stream dedup at 1M events/s" as a bounty with $300 instead of $3,000. 14 people have already applied. Can you correct the reward without restarting the challenge?',52],
@@ -48,23 +48,23 @@ var tickets=[
   ['u','We tried to withdraw $2,400 of unallocated wallet balance and got "Payout failed". Our IBAN hasn\'t changed.',205],
   ['a','Thanks for flagging. The bank returned the transfer with code AC04 (account closed). Can you confirm the IBAN on file ends in 4471?',160],
   ['u','That\'s our old account. We moved banks in October. I\'ve updated it in Settings now.',95]]},
- {id:'T-2042',subj:'Please delete my account and all my data',kind:'candidate',who:'Jonas Weber',cat:'Privacy',pri:'high',status:'open',age:310,asg:'',msgs:[
+ {id:'T-2042',subj:'Please delete my account and all my data',kind:'candidate',who:'Jonas Weber',cat:'Account',pri:'high',status:'open',age:310,asg:'',msgs:[
   ['u','I\'d like my account, submissions and interview recordings deleted under GDPR. I have no active applications.',310]]},
  {id:'T-2041',subj:'Can\'t add a second admin to our workspace',kind:'company',who:'Halcyon Pay',cat:'Account',pri:'normal',status:'open',age:420,asg:'Ravi P.',msgs:[
   ['u','The invite goes out but when our CTO accepts, he lands in the candidate sign-up.',420],
   ['a','He already had a candidate account on the same email, which takes precedence. I can move that email to your workspace if he confirms he doesn\'t need the candidate profile.',380]]},
- {id:'T-2040',subj:'Leaderboard rank dropped with no new results',kind:'candidate',who:'Hana Kobayashi',cat:'Leaderboard',pri:'normal',status:'pending',age:1500,asg:'Ravi P.',msgs:[
+ {id:'T-2040',subj:'Leaderboard rank dropped with no new results',kind:'candidate',who:'Hana Kobayashi',cat:'Other',pri:'normal',status:'pending',age:1500,asg:'Ravi P.',msgs:[
   ['u','I went from #212 to #340 overnight but haven\'t submitted anything new.',1500],
   ['a','Nightly recalculation applied the new difficulty weights for gold briefs, which shifted about 9% of ranks. Your points are unchanged. Let me know if you\'d like the breakdown.',1380]]},
- {id:'T-2039',subj:'Website import pulled the wrong company description',kind:'company',who:'Ferrum Robotics',cat:'Onboarding',pri:'low',status:'open',age:1720,asg:'',msgs:[
+ {id:'T-2039',subj:'Website import pulled the wrong company description',kind:'company',who:'Ferrum Robotics',cat:'Account',pri:'low',status:'open',age:1720,asg:'',msgs:[
   ['u','The profile says we make industrial welding arms. We make warehouse picking robots. Where do I edit this?',1720]]},
  {id:'T-2038',subj:'GitHub connection keeps expiring',kind:'candidate',who:'Lucas Moreau',cat:'Account',pri:'low',status:'pending',age:2900,asg:'Ana K.',msgs:[
   ['u','Every few days my GitHub shows as disconnected.',2900],
   ['a','Your org enforces SSO, which revokes third-party tokens after 72 hours. Re-authorising with "Grant" on the org row will keep it connected.',2700]]},
- {id:'T-2037',subj:'Invoice needs our VAT number',kind:'company',who:'Tessellate',cat:'Billing',pri:'low',status:'pending',age:4100,asg:'Ravi P.',msgs:[
+ {id:'T-2037',subj:'Invoice needs our VAT number',kind:'company',who:'Tessellate',cat:'Payments',pri:'low',status:'pending',age:4100,asg:'Ravi P.',msgs:[
   ['u','Can you reissue the November escrow invoice with VAT ID PT 514 220 187?',4100],
   ['a','Reissued and sent to finance@tessellate.app.',3900]]},
- {id:'T-2036',subj:'Rejected at AI screen, want the reason',kind:'candidate',who:'Omar Haddad',cat:'Screening',pri:'normal',status:'resolved',age:5200,asg:'Ana K.',msgs:[
+ {id:'T-2036',subj:'Rejected at AI screen, want the reason',kind:'candidate',who:'Omar Haddad',cat:'Interview',pri:'normal',status:'resolved',age:5200,asg:'Ana K.',msgs:[
   ['u','I was cut at AI screen for the Staff Platform Engineer role. What was missing?',5200],
   ['a','The hard gate on hours overlap (min. 4h with CET) was marked fail based on your listed availability. The full reasoning is now visible under My applications.',5000]]},
  {id:'T-2035',subj:'Two-factor code not arriving',kind:'company',who:'Northwind Logistics',cat:'Account',pri:'normal',status:'resolved',age:7400,asg:'Ravi P.',msgs:[

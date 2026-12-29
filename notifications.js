@@ -52,6 +52,8 @@ var I={
  cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>',
  doc:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><polyline points="14 3 14 8 19 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>',
  spark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg>',
+ check:'<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/></svg>',
  people:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20v-.8a6.5 6.5 0 0 1 13 0V20"/><path d="M16.5 5.4a3.4 3.4 0 0 1 0 6.4"/><path d="M18 20v-.8a6.3 6.3 0 0 0-1.6-4.2"/></svg>'
 };
 var CANDIDATE=[
@@ -68,7 +70,18 @@ var COMPANY=[
  ['',I.cal,'Human interview scheduled','Priya Raman &mdash; 9 Sep, 14:00 CET. Panel invite sent to three of your interviewers.','2 days ago',0],
  ['',I.doc,'AI screening report ready','Round 2 write-ups for 13 candidates are published on the challenge page.','4 days ago',0]
 ];
-function items(d){return d.map(function(i){return '<div class="np-item'+(i[5]?' unread':'')+'"><div class="np-ico '+i[0]+'">'+i[1]+'</div><div class="np-body"><p class="np-t">'+i[2]+'</p><p class="np-d">'+i[3]+'</p><div class="np-time">'+i[4]+'</div></div></div>';}).join('');}
+function supItems(side){try{var S=JSON.parse(localStorage.getItem('tc-support-v1'));if(!S)return [];var pg=side==='company'?'Company':'Candidate';
+ return S.notifs.filter(function(n){return n.side===side;}).slice(0,4).map(function(n){var t=S.tickets.filter(function(x){return x.id===n.id;})[0],sj=t?t.subj.replace(/</g,'&lt;'):'';
+  var m=Math.round((Date.now()-n.t)/60000),ago=m<1?'Just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago';
+  return n.kind==='resolved'?['ok',I.check,n.id+' resolved',sj+' &mdash; no reply needed. Raise a new ticket if you still need help.',ago,!n.read,pg+' - Support.html#'+n.id,n.id]
+   :['',I.chat,'Support replied to '+n.id,sj+' &mdash; open the ticket to read and reply.',ago,!n.read,pg+' - Support.html#'+n.id,n.id];});}catch(e){return [];}}
+function disItems(side){try{var S=JSON.parse(localStorage.getItem('tc-disputes-v1'));if(!S)return [];var pg=side==='company'?'Company':'Candidate';
+ return S.notifs.filter(function(n){return n.side===side;}).slice(0,4).map(function(n){var d=S.list.filter(function(x){return x.id===n.id;})[0];if(!d)return null;var about=(d.kind==='review'?'the review by '+d.review.by:d.chal).replace(/</g,'&lt;');
+  var m=Math.round((Date.now()-n.t)/60000),ago=m<1?'Just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago',L=pg+' - Disputes.html#'+n.id;
+  if(n.kind==='info')return ['warn',I.chat,'theColosseum has a question for you','About '+about+' ('+n.id+'). Reply within 3 days so we can decide.',ago,!n.read,L,n.id,'d'];
+  if(n.kind==='decided'){var r=d.res||{},lab=r.k==='released'?(side==='company'?'Released to the winner':'Released to you'):r.k==='returned'?(side==='company'?'Returned to you':'Returned to the company'):'Split '+r.split+' / '+(100-r.split);return ['ok',I.check,'Dispute '+n.id+' decided',lab+' &mdash; '+about+'. Read theColosseum&rsquo;s reasoning.',ago,!n.read,L,n.id,'d'];}
+  var k=n.kind.replace('review-','');return [k==='kept'?'':'ok',I.check,'Review '+(k==='kept'?'kept':k==='removed'?'removed':'hidden')+' after review',(k==='kept'?'The review by '+d.review.by+' stays on your profile.':k==='removed'?'The review by '+d.review.by+' is removed from your profile.':'The review by '+d.review.by+' is hidden from your public profile.')+' See why.',ago,!n.read,L,n.id,'d'];}).filter(Boolean);}catch(e){return [];}}
+function items(d){return d.map(function(i){return '<div class="np-item'+(i[5]?' unread':'')+'"'+(i[6]?' data-href="'+i[6]+'" data-tk="'+i[7]+'"'+(i[8]?' data-st="d"':''):'')+'><div class="np-ico '+i[0]+'">'+i[1]+'</div><div class="np-body"><p class="np-t">'+i[2]+'</p><p class="np-d">'+i[3]+'</p><div class="np-time">'+i[4]+'</div></div></div>';}).join('');}
 
 var PAIRS=[];
 function syncVis(){for(var i=0;i<PAIRS.length;i++){var p=PAIRS[i],d=getComputedStyle(p[1]).display==='none'?'none':'flex';if(p[0].style.display!==d)p[0].style.display=d;}}
@@ -76,7 +89,7 @@ function build(user){
   if(!user||user.closest('.app-actions'))return;
   var img=user.querySelector('img');
   var co=img&&/(co|lg)-\d/.test(img.getAttribute('src')||'');
-  var data=co?COMPANY:CANDIDATE;
+  var data=disItems(co?'company':'candidate').concat(supItems(co?'company':'candidate')).concat(co?COMPANY:CANDIDATE);
   var cs=getComputedStyle(user);
   var wrap=document.createElement('div');
   wrap.className='app-actions';
@@ -100,7 +113,7 @@ function build(user){
   var ub=user.querySelector('.app-user-btn');
   if(ub)ub.addEventListener('click',function(){n.classList.remove('open');});
   n.querySelector('.np-clear').addEventListener('click',function(){n.querySelectorAll('.np-item.unread').forEach(function(i){i.classList.remove('unread');});count();});
-  n.querySelectorAll('.np-item').forEach(function(i){i.addEventListener('click',function(){i.classList.remove('unread');count();});});
+  n.querySelectorAll('.np-item').forEach(function(i){i.addEventListener('click',function(){i.classList.remove('unread');count();var h=i.getAttribute('data-href');if(h){try{var K=i.getAttribute('data-st')?'tc-disputes-v1':'tc-support-v1',S=JSON.parse(localStorage.getItem(K));S.notifs.forEach(function(x){if(x.id===i.getAttribute('data-tk'))x.read=true;});localStorage.setItem(K,JSON.stringify(S));}catch(e){}location.href=h;}});});
   document.addEventListener('click',function(){n.classList.remove('open');});
   count();
   syncVis();

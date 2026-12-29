@@ -288,6 +288,43 @@ a:hover{color:var(--blue)}
 @media (max-width:640px){.hd{flex-direction:column;align-items:stretch;gap:16px;padding-bottom:20px}.hd h1{font-size:28px}.hd p{font-size:14px}.hd .btn-black{align-self:flex-start}.bal{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}.bal-ar{display:none}.bal-c{padding:13px 14px 14px;border-radius:14px}.bal-c .v{font-size:23px;margin:7px 0 4px}.bal-c .n{font-size:11.5px}.bf-mini,.bf-mini.far{display:none!important}.bf-big{padding:18px}.bf-row{grid-template-columns:22px minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px}.bf-row>.bf-act{grid-column:2/-1;justify-self:start}.bf-row>.bf-act:empty{display:none}.bf-more{flex-wrap:wrap;padding:12px 14px}.bf-stat-g{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.bf-stat-g>div+div{border-top:0}.bf-stat-g>div:nth-child(n+3){border-top:1px solid var(--line)!important}.bf-stat-g>div:nth-child(even){border-left:1px solid var(--line)!important}}
 </style>
 <style id="tc-mark-css">.tc-mark{display:inline-flex;align-items:center;flex:none;margin-right:.5em;vertical-align:-.12em;line-height:0}.tc-mark svg{width:1em;height:1.08em;display:block}</style><script id="nav-ca-hide">(function(){try{var s=(matchMedia('(max-width:760px)').matches?{}:JSON.parse(localStorage.getItem('tc-tweaks-v1'))||{});document.documentElement.setAttribute('data-tw-chpage-layout',(s.chpage&&s.chpage.layout)||'command');}catch(e){}})();</script><style id="nav-ca-hide-css">html[data-tw-chpage-layout="command"] .tw-nav a[data-nav="ca"],html[data-tw-chpage-layout="command"] .tw-nav .sep:has(+a[data-nav="ca"]){display:none!important}</style>
+<style id="stripe-funds-css">
+.hd-acts{display:flex;align-items:center;gap:10px;flex:none}
+.hd-card{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;font-variant-numeric:tabular-nums}
+.hd-card svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fh-tag.rfail{background:oklch(0.72 0.13 55 / .16);color:oklch(0.5 0.13 50)}
+.fh-tag.cb{background:oklch(0.62 0.15 25 / .12);color:oklch(0.52 0.16 25)}
+.fh-tag.cbw{background:oklch(0.65 0.09 185 / .14);color:oklch(0.45 0.08 185)}
+.fh-tag[title]{cursor:help}
+.fh-amt.neu{color:var(--t-body)}
+.fh-amt em{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--t-faint);margin-top:2px}
+.fh-row.fh-cb .fh-amt.neu{color:oklch(0.52 0.16 25)}
+.fh-mtag{display:none}
+.bf-paused{display:block;white-space:nowrap;margin-top:4px;font-size:11.5px;font-weight:700;color:oklch(0.52 0.16 25)}
+.bf-btn[disabled]{opacity:.55;cursor:not-allowed}
+#md .btn-black[disabled],.md .btn-black[disabled]{opacity:.45;cursor:default;background:var(--ink2)}
+@media (max-width:640px){
+.hd-acts{flex-direction:row-reverse;align-self:stretch}
+.hd-acts .btn-black{flex:1;align-self:auto!important}
+.hd-card{height:48px;padding:0 16px}
+
+}
+</style>
+<style id="funds-dis-css">
+.dsig{display:flex;align-items:center;gap:14px;margin:16px 0 0;padding:14px 18px;border-radius:16px;background:rgba(201,138,58,.1);border:1px solid rgba(201,138,58,.3);text-decoration:none;color:var(--ink2)}
+.dsig:hover{border-color:#c98a3a;color:var(--ink2)}
+.dsig .ic{width:36px;height:36px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:none}
+.dsig .ic svg,.dsig .go svg{width:18px;height:18px;fill:none;stroke:#8a5f18;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dsig .tx{flex:1;min-width:0}.dsig .tx b{display:block;font-size:14px}.dsig .tx span{display:block;font-size:12.5px;color:var(--t-body);margin-top:2px}
+.dsig .go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#8a5f18}
+.bf-dq{display:block;font-weight:700;color:#8a5f18}
+.bf-dsub{display:block;margin-top:3px;font-size:11.5px;color:var(--t-mute);font-weight:600}
+a.bf-btn{text-decoration:none;display:inline-flex;align-items:center}a.bf-btn:hover{color:#fff}a.bf-btn.line:hover{color:var(--ink2)}
+.fh-tag.dis{background:oklch(0.6 0.1 300 / .12);color:oklch(0.45 0.1 300)}
+.d-cnt{font-size:11.5px;color:var(--t-faint);text-align:right;margin:4px 0 0}
+.d-err{font-size:12.5px;font-weight:600;color:oklch(0.55 0.14 25);margin:10px 0 0}.d-err:empty{display:none}
+@media (max-width:640px){.dsig{flex-wrap:wrap}.dsig .go{width:100%;justify-content:center;height:42px;border-radius:999px;background:#fff}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -311,7 +348,7 @@ a:hover{color:var(--blue)}
         <h1>Funds</h1>
         <p>theColosseum holds every challenge reward in escrow from the moment you fund it. Candidates see the reward is secured before they spend hours on your brief, and nothing moves until you confirm the result.</p>
       </div>
-      <button class="btn-black" type="button" id="topUp">Add funds</button>
+      <div class="hd-acts"><button class="btn-line hd-card" type="button" id="cardBtn" aria-label="Card on file"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><path d="M7 15h3"/></svg><span>Visa ···· 4242</span></button><button class="btn-black" type="button" id="topUp">Add funds</button></div>
     </div>
 
     <div class="bal">
@@ -319,6 +356,9 @@ a:hover{color:var(--blue)}
       <div class="bal-c due"><span class="k">Awaiting release</span><span class="v" id="balDue">$1,500</span><span class="n" id="balDueN">1 confirmed winner</span></div><span class="bal-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       <div class="bal-c out"><span class="k">Released</span><span class="v" id="balOut">$4,950</span><span class="n">5 challenges, lifetime</span></div>
     </div>
+
+    <div id="bizBox" hidden></div>
+    <div id="disSig" hidden></div>
 
     <div class="bf">
       <div class="bf-focus">
@@ -336,8 +376,9 @@ a:hover{color:var(--blue)}
 </div>
 
 <div class="mb" id="mb"><div class="md" id="mdBody"></div></div>
-<script src="funds.js?v=5015"></script>
-<script src="notifications.js?v=6"></script><script src="help-menu.js"></script><script src="chat.js?v=2"></script><script src="company-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
+<script src="stripe-company.js?v=2"></script><script src="tc-files.js?v=1"></script><script src="dispute-store.js?v=1"></script>
+<script src="funds.js?v=5017"></script>
+<script src="notifications.js?v=7"></script><script src="help-menu.js?v=2"></script><script src="chat.js?v=2"></script><script src="company-complete.js"></script><script src="mobile.js?v=22"></script><script src="keyboard.js?v=2"></script>
 <script src="company-dash.js?v=2"></script>
 <script src="review-tweaks.js?v=5"></script><script src="header-nav-tweaks.js?v=3" data-header-only></script>
 <script src="company-mobile.js?v=22"></script>
